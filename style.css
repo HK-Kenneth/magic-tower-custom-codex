@@ -35,7 +35,7 @@ h1 {
 
 .hud {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 6px;
   margin-bottom: 10px;
 }
@@ -96,6 +96,6 @@ kbd { margin: 0 2px; border: 1px solid #6f739e; padding: 1px 4px; background: #2
 
 @media (max-width: 480px) {
   body { padding: 12px; }
-  .hud { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .hud { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .hud strong { font-size: 0.85rem; }
 }

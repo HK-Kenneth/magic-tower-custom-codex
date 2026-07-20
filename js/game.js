@@ -4,9 +4,11 @@ const canvas = document.querySelector("#game");
 const context = canvas.getContext("2d");
 const tileSize = 48;
 const { map } = PixelTower;
+const enemyTiles = new Set(["1", "2", "3"]);
 
 let player;
-let enemy;
+let world;
+let currentFloor;
 let gameState;
 
 const hud = {
@@ -14,6 +16,7 @@ const hud = {
   attack: document.querySelector("#attack"),
   defence: document.querySelector("#defence"),
   gold: document.querySelector("#gold"),
+  keys: document.querySelector("#keys"),
   floor: document.querySelector("#floor")
 };
 const message = document.querySelector("#message");
@@ -24,10 +27,11 @@ const restartButton = document.querySelector("#restart");
 
 function resetGame() {
   player = PixelTower.createPlayer();
-  enemy = PixelTower.createEnemy();
+  world = map.createWorld();
+  currentFloor = 0;
   gameState = "playing";
   overlay.hidden = true;
-  message.textContent = "Find the staircase. The guardian is optional.";
+  message.textContent = "Climb the tower and gather what you need.";
   updateHud();
   draw();
 }
@@ -37,7 +41,8 @@ function updateHud() {
   hud.attack.textContent = player.attack;
   hud.defence.textContent = player.defence;
   hud.gold.textContent = player.gold;
-  hud.floor.textContent = map.floor;
+  hud.keys.textContent = player.yellowKeys;
+  hud.floor.textContent = currentFloor + 1;
 }
 
 function movePlayer(dx, dy) {
@@ -45,45 +50,99 @@ function movePlayer(dx, dy) {
 
   const targetX = player.x + dx;
   const targetY = player.y + dy;
+  const tile = map.tileAt(world, currentFloor, targetX, targetY);
 
-  if (map.tileAt(targetX, targetY) === "#") {
+  if (tile === "#") {
     message.textContent = "The stone wall blocks your path.";
     return;
   }
 
-  if (enemy.alive && targetX === enemy.x && targetY === enemy.y) {
-    const combat = PixelTower.resolveCombat(player, enemy);
-    message.textContent = combat.message;
-    updateHud();
-
-    if (combat.outcome === "defeat") {
-      draw();
-      endGame("Game Over", combat.message);
-      return;
-    }
-    if (combat.outcome === "blocked") return;
-  }
+  if (tile === "Y" && !openDoor(targetX, targetY)) return;
+  if (enemyTiles.has(tile) && !fightEnemy(tile, targetX, targetY)) return;
 
   player.x = targetX;
   player.y = targetY;
+  collectItem(tile, targetX, targetY);
 
-  if (map.tileAt(targetX, targetY) === "S") {
-    finishLevel();
-  } else if (!enemy.alive && targetX === enemy.x && targetY === enemy.y) {
-    message.textContent = "The guardian fell. The path is clear.";
-  } else {
-    message.textContent = "The tower waits in silence...";
+  if (tile === "U") {
+    travelUp();
+  } else if (tile === "D") {
+    travelDown();
+  } else if (!enemyTiles.has(tile) && !["K", "R", "B", "p", "Y"].includes(tile)) {
+    message.textContent = `${world[currentFloor].name} is quiet...`;
   }
 
   updateHud();
   draw();
 }
 
-function finishLevel() {
+function openDoor(x, y) {
+  if (player.yellowKeys === 0) {
+    message.textContent = "The yellow door needs a yellow key.";
+    return false;
+  }
+  player.yellowKeys -= 1;
+  map.setTile(world, currentFloor, x, y, ".");
+  message.textContent = "You used a yellow key.";
+  return true;
+}
+
+function collectItem(tile, x, y) {
+  const effects = {
+    K: () => { player.yellowKeys += 1; return "You found a yellow key."; },
+    R: () => { player.attack += 3; return "Red crystal: attack increased by 3."; },
+    B: () => { player.defence += 3; return "Blue crystal: defence increased by 3."; },
+    p: () => { player.hp += 30; return "Small potion: restored 30 HP."; }
+  };
+
+  if (!effects[tile]) return;
+  message.textContent = effects[tile]();
+  map.setTile(world, currentFloor, x, y, ".");
+}
+
+function fightEnemy(type, x, y) {
+  const enemy = PixelTower.createEnemy(type, x, y);
+  const combat = PixelTower.resolveCombat(player, enemy);
+  message.textContent = `${enemy.name}: ${combat.message}`;
+  updateHud();
+
+  if (combat.outcome === "defeat") {
+    draw();
+    endGame("Game Over", message.textContent);
+    return false;
+  }
+  if (combat.outcome === "blocked") return false;
+
+  map.setTile(world, currentFloor, x, y, ".");
+  return true;
+}
+
+function travelUp() {
+  if (currentFloor === world.length - 1) {
+    finishTower();
+    return;
+  }
+  currentFloor += 1;
+  const arrival = map.findTile(world, currentFloor, "D");
+  player.x = arrival.x;
+  player.y = arrival.y;
+  message.textContent = `You climb to Floor ${currentFloor + 1}: ${world[currentFloor].name}.`;
+}
+
+function travelDown() {
+  if (currentFloor === 0) return;
+  currentFloor -= 1;
+  const arrival = map.findTile(world, currentFloor, "U");
+  player.x = arrival.x;
+  player.y = arrival.y;
+  message.textContent = `You return to Floor ${currentFloor + 1}: ${world[currentFloor].name}.`;
+}
+
+function finishTower() {
   gameState = "complete";
   updateHud();
   draw();
-  endGame("Floor Complete!", "You found the moonlit stairway and escaped the first floor.");
+  endGame("Tower Complete!", "You reached the starlit summit of Pixel Tower.");
 }
 
 function endGame(title, text) {
@@ -98,10 +157,9 @@ function draw() {
   context.clearRect(0, 0, canvas.width, canvas.height);
   for (let y = 0; y < map.height; y += 1) {
     for (let x = 0; x < map.width; x += 1) {
-      drawTile(x, y, map.tileAt(x, y));
+      drawTile(x, y, map.tileAt(world, currentFloor, x, y));
     }
   }
-  if (enemy.alive) drawEnemy(enemy.x, enemy.y);
   drawPlayer(player.x, player.y);
 }
 
@@ -124,16 +182,63 @@ function drawTile(x, y, tile) {
   context.fillStyle = "#242743";
   context.fillRect(px + 5, py + 7, 3, 3);
   context.fillRect(px + 36, py + 34, 4, 2);
-  if (tile === "S") drawStaircase(px, py);
+
+  if (tile === "U" || tile === "D") drawStaircase(px, py, tile === "U");
+  if (tile === "K") drawKey(px, py);
+  if (tile === "Y") drawDoor(px, py);
+  if (tile === "R" || tile === "B") drawCrystal(px, py, tile);
+  if (tile === "p") drawPotion(px, py);
+  if (enemyTiles.has(tile)) drawEnemy(px, py, tile);
 }
 
-function drawStaircase(px, py) {
+function drawStaircase(px, py, pointsUp) {
   context.fillStyle = "#101224";
   context.fillRect(px + 8, py + 6, 32, 36);
-  context.fillStyle = "#8ce8d8";
+  context.fillStyle = pointsUp ? "#8ce8d8" : "#7381c6";
   for (let step = 0; step < 4; step += 1) {
-    context.fillRect(px + 10 + step * 4, py + 32 - step * 7, 26 - step * 4, 5);
+    const y = pointsUp ? py + 32 - step * 7 : py + 11 + step * 7;
+    context.fillRect(px + 10 + step * 4, y, 26 - step * 4, 5);
   }
+}
+
+function drawKey(px, py) {
+  context.fillStyle = "#ffd166";
+  context.fillRect(px + 11, py + 12, 16, 16);
+  context.fillStyle = "#171a30";
+  context.fillRect(px + 16, py + 17, 6, 6);
+  context.fillStyle = "#ffd166";
+  context.fillRect(px + 24, py + 19, 14, 6);
+  context.fillRect(px + 33, py + 24, 5, 7);
+}
+
+function drawDoor(px, py) {
+  context.fillStyle = "#9b671f";
+  context.fillRect(px + 8, py + 5, 32, 40);
+  context.fillStyle = "#e7af3d";
+  context.fillRect(px + 12, py + 9, 24, 32);
+  context.fillStyle = "#fff0a6";
+  context.fillRect(px + 29, py + 25, 4, 4);
+}
+
+function drawCrystal(px, py, type) {
+  context.fillStyle = type === "R" ? "#ff5c6c" : "#55a7ff";
+  context.beginPath();
+  context.moveTo(px + 24, py + 7);
+  context.lineTo(px + 37, py + 20);
+  context.lineTo(px + 30, py + 40);
+  context.lineTo(px + 18, py + 40);
+  context.lineTo(px + 11, py + 20);
+  context.closePath();
+  context.fill();
+}
+
+function drawPotion(px, py) {
+  context.fillStyle = "#d9e2ff";
+  context.fillRect(px + 19, py + 9, 10, 8);
+  context.fillStyle = "#e85f82";
+  context.fillRect(px + 13, py + 18, 22, 23);
+  context.fillStyle = "#ff9aad";
+  context.fillRect(px + 17, py + 22, 6, 13);
 }
 
 function drawPlayer(x, y) {
@@ -151,14 +256,18 @@ function drawPlayer(x, y) {
   context.fillRect(px + 27, py + 16, 3, 3);
 }
 
-function drawEnemy(x, y) {
-  const px = x * tileSize;
-  const py = y * tileSize;
-  context.fillStyle = "#a44a6f";
+function drawEnemy(px, py, type) {
+  const colours = {
+    "1": ["#5ca65c", "#9ad66f"],
+    "2": ["#b65a3c", "#ff9b54"],
+    "3": ["#7550a8", "#c08cff"]
+  };
+  const [body, eyes] = colours[type];
+  context.fillStyle = body;
   context.fillRect(px + 10, py + 15, 28, 25);
   context.fillRect(px + 14, py + 9, 6, 8);
   context.fillRect(px + 28, py + 9, 6, 8);
-  context.fillStyle = "#ff6b6b";
+  context.fillStyle = eyes;
   context.fillRect(px + 15, py + 23, 6, 5);
   context.fillRect(px + 27, py + 23, 6, 5);
   context.fillStyle = "#171a30";
