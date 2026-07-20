@@ -1,0 +1,101 @@
+:root {
+  color-scheme: dark;
+  font-family: "Courier New", monospace;
+  background: #0d1020;
+  color: #f7e6b5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(circle at top, #25274a, #0d1020 60%);
+}
+
+.game-shell { width: min(100%, 650px); }
+header { margin-bottom: 16px; text-align: center; }
+
+h1 {
+  margin: 0;
+  color: #ffd166;
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  letter-spacing: 0.08em;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #78dcca;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.hud div {
+  border: 2px solid #4a4d76;
+  padding: 8px 4px;
+  background: #171a30;
+  text-align: center;
+}
+
+.hud span { display: block; color: #989cc9; font-size: 0.7rem; }
+.hud strong { color: #fff4d6; font-size: 1rem; }
+
+.canvas-wrap {
+  position: relative;
+  border: 6px solid #4a4d76;
+  box-shadow: 0 0 0 4px #171a30, 0 14px 35px #050610aa;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  background: #171a30;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  background: #0d1020e8;
+  text-align: center;
+}
+
+.overlay[hidden] { display: none; }
+.overlay h2 { margin: 0; color: #ffd166; font-size: clamp(1.8rem, 8vw, 3rem); }
+.overlay p { max-width: 32rem; }
+
+button {
+  justify-self: center;
+  border: 0;
+  padding: 10px 20px;
+  background: #78dcca;
+  color: #101329;
+  font: 700 1rem inherit;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #367f79;
+}
+
+button:hover, button:focus-visible { background: #a7f3e7; }
+.message { min-height: 1.2em; margin: 18px 0 8px; color: #ffd166; text-align: center; }
+.controls { margin: 0; color: #aeb1d4; font-size: 0.85rem; text-align: center; }
+kbd { margin: 0 2px; border: 1px solid #6f739e; padding: 1px 4px; background: #242743; }
+
+@media (max-width: 480px) {
+  body { padding: 12px; }
+  .hud { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .hud strong { font-size: 0.85rem; }
+}
