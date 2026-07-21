@@ -9,6 +9,8 @@ PixelTower.ui = (() => {
     defence: document.querySelector("#defence"),
     gold: document.querySelector("#gold"),
     keys: document.querySelector("#keys"),
+    level: document.querySelector("#level"),
+    exp: document.querySelector("#exp"),
     floor: document.querySelector("#floor")
   };
   const message = document.querySelector("#message");
@@ -23,6 +25,8 @@ PixelTower.ui = (() => {
     hud.defence.textContent = player.defence;
     hud.gold.textContent = player.gold;
     hud.keys.textContent = player.yellowKeys;
+    hud.level.textContent = player.level;
+    hud.exp.textContent = player.exp;
     hud.floor.textContent = floorNumber;
   }
 

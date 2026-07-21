@@ -8,7 +8,12 @@ const itemAndDoorTiles = [
   TILE.RED_CRYSTAL,
   TILE.BLUE_CRYSTAL,
   TILE.POTION,
-  TILE.YELLOW_DOOR
+  TILE.RED_POTION,
+  TILE.BLUE_POTION,
+  TILE.IRON_SWORD,
+  TILE.IRON_SHIELD,
+  TILE.YELLOW_DOOR,
+  TILE.GATE
 ];
 
 let player;
@@ -51,6 +56,12 @@ function movePlayer(dx, dy) {
     if (!door.opened) return;
   }
 
+  if (tile === TILE.GATE) {
+    ui.setMessage(interactions.openGate({
+      world, floorIndex: currentFloor, x: targetX, y: targetY
+    }));
+  }
+
   if (ENEMY_TILES.includes(tile) && !fightEnemy(tile, targetX, targetY)) return;
 
   player.x = targetX;
@@ -89,6 +100,8 @@ function fightEnemy(type, x, y) {
   }
   if (combat.outcome === "blocked") return false;
 
+  player.exp += enemy.exp;
+  ui.setMessage(`${ui.getMessage()} Earned ${enemy.exp} EXP.`);
   map.setTile(world, currentFloor, x, y, TILE.FLOOR);
   return true;
 }

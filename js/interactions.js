@@ -4,6 +4,32 @@ window.PixelTower = window.PixelTower || {};
 
 PixelTower.interactions = (() => {
   const { TILE } = PixelTower;
+  const itemEffects = Object.freeze({
+    [TILE.YELLOW_KEY]: {
+      stat: "yellowKeys", amount: 1, message: "You found a yellow key."
+    },
+    [TILE.RED_CRYSTAL]: {
+      stat: "attack", amount: 3, message: "Red crystal: attack increased by 3."
+    },
+    [TILE.BLUE_CRYSTAL]: {
+      stat: "defence", amount: 3, message: "Blue crystal: defence increased by 3."
+    },
+    [TILE.POTION]: {
+      stat: "hp", amount: 30, message: "Small potion: restored 30 HP."
+    },
+    [TILE.RED_POTION]: {
+      stat: "hp", amount: 200, message: "Red potion: restored 200 HP."
+    },
+    [TILE.BLUE_POTION]: {
+      stat: "hp", amount: 1000, message: "Blue potion: restored 1000 HP."
+    },
+    [TILE.IRON_SWORD]: {
+      stat: "attack", amount: 10, message: "Iron sword: attack increased by 10."
+    },
+    [TILE.IRON_SHIELD]: {
+      stat: "defence", amount: 10, message: "Iron shield: defence increased by 10."
+    }
+  });
 
   function tryOpenDoor({ player, world, floorIndex, x, y }) {
     if (player.yellowKeys === 0) {
@@ -16,17 +42,17 @@ PixelTower.interactions = (() => {
   }
 
   function collectItem({ tile, player, world, floorIndex, x, y }) {
-    const effects = {
-      [TILE.YELLOW_KEY]: () => { player.yellowKeys += 1; return "You found a yellow key."; },
-      [TILE.RED_CRYSTAL]: () => { player.attack += 3; return "Red crystal: attack increased by 3."; },
-      [TILE.BLUE_CRYSTAL]: () => { player.defence += 3; return "Blue crystal: defence increased by 3."; },
-      [TILE.POTION]: () => { player.hp += 30; return "Small potion: restored 30 HP."; }
-    };
+    const effect = itemEffects[tile];
+    if (!effect) return null;
 
-    if (!effects[tile]) return null;
-    const message = effects[tile]();
+    player[effect.stat] += effect.amount;
     PixelTower.map.setTile(world, floorIndex, x, y, TILE.FLOOR);
-    return message;
+    return effect.message;
+  }
+
+  function openGate({ world, floorIndex, x, y }) {
+    PixelTower.map.setTile(world, floorIndex, x, y, TILE.FLOOR);
+    return "The gate opens as you approach.";
   }
 
   function getFloorTransition({ tile, world, floorIndex }) {
@@ -56,5 +82,5 @@ PixelTower.interactions = (() => {
     return null;
   }
 
-  return { tryOpenDoor, collectItem, getFloorTransition };
+  return { tryOpenDoor, collectItem, openGate, getFloorTransition };
 })();

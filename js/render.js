@@ -46,6 +46,11 @@ PixelTower.renderer = (() => {
       drawCrystal(context, px, py, tile);
     }
     if (tile === TILE.POTION) drawPotion(context, px, py);
+    if (tile === TILE.RED_POTION) drawLargePotion(context, px, py, "#d94058", "#ff8092");
+    if (tile === TILE.BLUE_POTION) drawLargePotion(context, px, py, "#397fd1", "#83c5ff");
+    if (tile === TILE.IRON_SWORD) drawSword(context, px, py);
+    if (tile === TILE.IRON_SHIELD) drawShield(context, px, py);
+    if (tile === TILE.GATE) drawGate(context, px, py);
     if (ENEMY_TILES.includes(tile)) drawEnemy(context, px, py, tile);
   }
 
@@ -97,6 +102,54 @@ PixelTower.renderer = (() => {
     context.fillRect(px + 13, py + 18, 22, 23);
     context.fillStyle = "#ff9aad";
     context.fillRect(px + 17, py + 22, 6, 13);
+  }
+
+  function drawLargePotion(context, px, py, liquidColour, highlightColour) {
+    context.fillStyle = "#d9e2ff";
+    context.fillRect(px + 17, py + 6, 14, 9);
+    context.fillRect(px + 13, py + 15, 22, 5);
+    context.fillStyle = liquidColour;
+    context.fillRect(px + 10, py + 20, 28, 22);
+    context.fillStyle = highlightColour;
+    context.fillRect(px + 15, py + 24, 7, 12);
+  }
+
+  function drawSword(context, px, py) {
+    context.fillStyle = "#e2e7ef";
+    context.fillRect(px + 25, py + 7, 6, 25);
+    context.fillRect(px + 22, py + 10, 12, 6);
+    context.fillStyle = "#8993a4";
+    context.fillRect(px + 18, py + 29, 20, 5);
+    context.fillStyle = "#9b671f";
+    context.fillRect(px + 25, py + 34, 6, 9);
+  }
+
+  function drawShield(context, px, py) {
+    context.fillStyle = "#8993a4";
+    context.beginPath();
+    context.moveTo(px + 10, py + 10);
+    context.lineTo(px + 38, py + 10);
+    context.lineTo(px + 35, py + 32);
+    context.lineTo(px + 24, py + 42);
+    context.lineTo(px + 13, py + 32);
+    context.closePath();
+    context.fill();
+    context.fillStyle = "#cbd2dc";
+    context.fillRect(px + 21, py + 14, 6, 21);
+    context.fillRect(px + 15, py + 21, 18, 6);
+  }
+
+  function drawGate(context, px, py) {
+    context.fillStyle = "#6d7485";
+    context.fillRect(px + 7, py + 5, 34, 6);
+    context.fillRect(px + 7, py + 37, 34, 6);
+    context.fillRect(px + 10, py + 5, 6, 38);
+    context.fillRect(px + 21, py + 5, 6, 38);
+    context.fillRect(px + 32, py + 5, 6, 38);
+    context.fillStyle = "#b5bdca";
+    context.fillRect(px + 11, py + 8, 2, 26);
+    context.fillRect(px + 22, py + 8, 2, 26);
+    context.fillRect(px + 33, py + 8, 2, 26);
   }
 
   function drawPlayer(context, x, y) {
