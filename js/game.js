@@ -39,12 +39,14 @@ function updateView() {
 function movePlayer(dx, dy) {
   if (gameState !== "playing") return;
 
+  player.direction = getMovementDirection(dx, dy);
   const targetX = player.x + dx;
   const targetY = player.y + dy;
   const tile = map.tileAt(world, currentFloor, targetX, targetY);
 
   if (tile === TILE.WALL) {
     ui.setMessage("The stone wall blocks your path.");
+    updateView();
     return;
   }
 
@@ -53,7 +55,10 @@ function movePlayer(dx, dy) {
       player, world, floorIndex: currentFloor, x: targetX, y: targetY
     });
     ui.setMessage(door.message);
-    if (!door.opened) return;
+    if (!door.opened) {
+      updateView();
+      return;
+    }
   }
 
   if (tile === TILE.GATE) {
@@ -62,10 +67,14 @@ function movePlayer(dx, dy) {
     }));
   }
 
-  if (ENEMY_TILES.includes(tile) && !fightEnemy(tile, targetX, targetY)) return;
+  if (ENEMY_TILES.includes(tile) && !fightEnemy(tile, targetX, targetY)) {
+    if (gameState === "playing") updateView();
+    return;
+  }
 
   player.x = targetX;
   player.y = targetY;
+  player.walkFrame = player.walkFrame === 0 ? 1 : 0;
 
   const itemMessage = interactions.collectItem({
     tile, player, world, floorIndex: currentFloor, x: targetX, y: targetY
@@ -85,6 +94,13 @@ function movePlayer(dx, dy) {
   }
 
   updateView();
+}
+
+function getMovementDirection(dx, dy) {
+  if (dy < 0) return "up";
+  if (dy > 0) return "down";
+  if (dx < 0) return "left";
+  return "right";
 }
 
 function fightEnemy(type, x, y) {

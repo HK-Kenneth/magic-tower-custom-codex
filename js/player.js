@@ -12,7 +12,9 @@ PixelTower.createPlayer = function createPlayer() {
     gold: 0,
     yellowKeys: 0,
     level: 1,
-    exp: 0
+    exp: 0,
+    direction: "down",
+    walkFrame: 0
   };
 };
 

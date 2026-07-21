@@ -14,7 +14,7 @@ PixelTower.renderer = (() => {
         drawTile(context, x, y, map.tileAt(world, floorIndex, x, y));
       }
     }
-    drawPlayer(context, player.x, player.y);
+    drawPlayer(context, player);
   }
 
   function drawTile(context, x, y, tile) {
@@ -152,19 +152,84 @@ PixelTower.renderer = (() => {
     context.fillRect(px + 33, py + 8, 2, 26);
   }
 
-  function drawPlayer(context, x, y) {
-    const px = x * tileSize;
-    const py = y * tileSize;
+  function drawPlayer(context, player) {
+    const px = player.x * tileSize;
+    const py = player.y * tileSize;
+    const drawers = {
+      up: drawPlayerUp,
+      down: drawPlayerDown,
+      left: drawPlayerLeft,
+      right: drawPlayerRight
+    };
+    drawers[player.direction](context, px, py, player.walkFrame);
+  }
+
+  function drawPlayerUp(context, px, py, frame) {
+    context.fillStyle = "#ffd166";
+    context.fillRect(px + 15, py + 8, 18, 14);
+    context.fillStyle = "#f1a65a";
+    context.fillRect(px + 18, py + 17, 12, 8);
+    context.fillStyle = "#5aa9e6";
+    context.fillRect(px + 13, py + 25, 22, 13);
+    context.fillStyle = "#e9f5ff";
+    context.fillRect(px + 31, py + 25, 4, 14);
+    drawWalkingLegs(context, px, py, frame);
+  }
+
+  function drawPlayerDown(context, px, py, frame) {
     context.fillStyle = "#ffd166";
     context.fillRect(px + 15, py + 8, 18, 14);
     context.fillStyle = "#f1a65a";
     context.fillRect(px + 18, py + 13, 12, 12);
+    context.fillStyle = "#0d1020";
+    context.fillRect(px + 19, py + 16, 3, 3);
+    context.fillRect(px + 27, py + 16, 3, 3);
     context.fillStyle = "#5aa9e6";
-    context.fillRect(px + 13, py + 25, 22, 16);
+    context.fillRect(px + 13, py + 25, 22, 13);
     context.fillStyle = "#e9f5ff";
     context.fillRect(px + 31, py + 25, 4, 14);
+    drawWalkingLegs(context, px, py, frame);
+  }
+
+  function drawPlayerLeft(context, px, py, frame) {
+    context.fillStyle = "#ffd166";
+    context.fillRect(px + 13, py + 8, 18, 14);
+    context.fillStyle = "#f1a65a";
+    context.fillRect(px + 14, py + 13, 12, 12);
     context.fillStyle = "#0d1020";
-    context.fillRect(px + 27, py + 16, 3, 3);
+    context.fillRect(px + 15, py + 16, 3, 3);
+    context.fillStyle = "#5aa9e6";
+    context.fillRect(px + 14, py + 25, 21, 13);
+    context.fillStyle = "#e9f5ff";
+    context.fillRect(px + 8, py + 27, 12, 4);
+    context.fillRect(px + 8, py + 23, 4, 12);
+    drawWalkingLegs(context, px, py, frame);
+  }
+
+  function drawPlayerRight(context, px, py, frame) {
+    context.fillStyle = "#ffd166";
+    context.fillRect(px + 17, py + 8, 18, 14);
+    context.fillStyle = "#f1a65a";
+    context.fillRect(px + 22, py + 13, 12, 12);
+    context.fillStyle = "#0d1020";
+    context.fillRect(px + 30, py + 16, 3, 3);
+    context.fillStyle = "#5aa9e6";
+    context.fillRect(px + 13, py + 25, 21, 13);
+    context.fillStyle = "#e9f5ff";
+    context.fillRect(px + 28, py + 27, 12, 4);
+    context.fillRect(px + 36, py + 23, 4, 12);
+    drawWalkingLegs(context, px, py, frame);
+  }
+
+  function drawWalkingLegs(context, px, py, frame) {
+    context.fillStyle = "#367fba";
+    if (frame === 0) {
+      context.fillRect(px + 15, py + 37, 7, 5);
+      context.fillRect(px + 27, py + 37, 7, 3);
+    } else {
+      context.fillRect(px + 15, py + 37, 7, 3);
+      context.fillRect(px + 27, py + 37, 7, 5);
+    }
   }
 
   function drawEnemy(context, px, py, type) {
