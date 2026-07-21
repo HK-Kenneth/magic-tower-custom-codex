@@ -15,9 +15,15 @@ PixelTower.createPlayer = function createPlayer() {
 };
 
 PixelTower.enemyTypes = {
-  "1": { name: "Moss Crawler", hp: 45, attack: 13, defence: 6, gold: 15 },
-  "2": { name: "Ember Horn", hp: 70, attack: 20, defence: 10, gold: 28 },
-  "3": { name: "Void Sentinel", hp: 110, attack: 26, defence: 15, gold: 50 }
+  [PixelTower.TILE.ENEMY_MOSS_CRAWLER]: {
+    name: "Moss Crawler", hp: 45, attack: 13, defence: 6, gold: 15
+  },
+  [PixelTower.TILE.ENEMY_EMBER_HORN]: {
+    name: "Ember Horn", hp: 70, attack: 20, defence: 10, gold: 28
+  },
+  [PixelTower.TILE.ENEMY_VOID_SENTINEL]: {
+    name: "Void Sentinel", hp: 110, attack: 26, defence: 15, gold: 50
+  }
 };
 
 PixelTower.createEnemy = function createEnemy(type, x, y) {

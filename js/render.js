@@ -4,7 +4,7 @@ window.PixelTower = window.PixelTower || {};
 
 PixelTower.renderer = (() => {
   const tileSize = 48;
-  const enemyTiles = new Set(["1", "2", "3"]);
+  const { TILE, ENEMY_TILES } = PixelTower;
 
   function draw(context, { world, floorIndex, player }) {
     const { map } = PixelTower;
@@ -21,7 +21,7 @@ PixelTower.renderer = (() => {
     const px = x * tileSize;
     const py = y * tileSize;
 
-    if (tile === "#") {
+    if (tile === TILE.WALL) {
       context.fillStyle = "#292d4d";
       context.fillRect(px, py, tileSize, tileSize);
       context.fillStyle = "#42476d";
@@ -37,12 +37,16 @@ PixelTower.renderer = (() => {
     context.fillRect(px + 5, py + 7, 3, 3);
     context.fillRect(px + 36, py + 34, 4, 2);
 
-    if (tile === "U" || tile === "D") drawStaircase(context, px, py, tile === "U");
-    if (tile === "K") drawKey(context, px, py);
-    if (tile === "Y") drawDoor(context, px, py);
-    if (tile === "R" || tile === "B") drawCrystal(context, px, py, tile);
-    if (tile === "p") drawPotion(context, px, py);
-    if (enemyTiles.has(tile)) drawEnemy(context, px, py, tile);
+    if (tile === TILE.UPSTAIRS || tile === TILE.DOWNSTAIRS) {
+      drawStaircase(context, px, py, tile === TILE.UPSTAIRS);
+    }
+    if (tile === TILE.YELLOW_KEY) drawKey(context, px, py);
+    if (tile === TILE.YELLOW_DOOR) drawDoor(context, px, py);
+    if (tile === TILE.RED_CRYSTAL || tile === TILE.BLUE_CRYSTAL) {
+      drawCrystal(context, px, py, tile);
+    }
+    if (tile === TILE.POTION) drawPotion(context, px, py);
+    if (ENEMY_TILES.includes(tile)) drawEnemy(context, px, py, tile);
   }
 
   function drawStaircase(context, px, py, pointsUp) {
@@ -75,7 +79,7 @@ PixelTower.renderer = (() => {
   }
 
   function drawCrystal(context, px, py, type) {
-    context.fillStyle = type === "R" ? "#ff5c6c" : "#55a7ff";
+    context.fillStyle = type === TILE.RED_CRYSTAL ? "#ff5c6c" : "#55a7ff";
     context.beginPath();
     context.moveTo(px + 24, py + 7);
     context.lineTo(px + 37, py + 20);
@@ -112,9 +116,9 @@ PixelTower.renderer = (() => {
 
   function drawEnemy(context, px, py, type) {
     const colours = {
-      "1": ["#5ca65c", "#9ad66f"],
-      "2": ["#b65a3c", "#ff9b54"],
-      "3": ["#7550a8", "#c08cff"]
+      [TILE.ENEMY_MOSS_CRAWLER]: ["#5ca65c", "#9ad66f"],
+      [TILE.ENEMY_EMBER_HORN]: ["#b65a3c", "#ff9b54"],
+      [TILE.ENEMY_VOID_SENTINEL]: ["#7550a8", "#c08cff"]
     };
     const [body, eyes] = colours[type];
     context.fillStyle = body;

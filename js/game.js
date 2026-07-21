@@ -2,9 +2,14 @@
 
 const canvas = document.querySelector("#game");
 const context = canvas.getContext("2d");
-const { map, renderer, interactions, ui, input } = PixelTower;
-const enemyTiles = new Set(["1", "2", "3"]);
-const itemAndDoorTiles = ["K", "R", "B", "p", "Y"];
+const { map, renderer, interactions, ui, input, TILE, ENEMY_TILES } = PixelTower;
+const itemAndDoorTiles = [
+  TILE.YELLOW_KEY,
+  TILE.RED_CRYSTAL,
+  TILE.BLUE_CRYSTAL,
+  TILE.POTION,
+  TILE.YELLOW_DOOR
+];
 
 let player;
 let world;
@@ -33,12 +38,12 @@ function movePlayer(dx, dy) {
   const targetY = player.y + dy;
   const tile = map.tileAt(world, currentFloor, targetX, targetY);
 
-  if (tile === "#") {
+  if (tile === TILE.WALL) {
     ui.setMessage("The stone wall blocks your path.");
     return;
   }
 
-  if (tile === "Y") {
+  if (tile === TILE.YELLOW_DOOR) {
     const door = interactions.tryOpenDoor({
       player, world, floorIndex: currentFloor, x: targetX, y: targetY
     });
@@ -46,7 +51,7 @@ function movePlayer(dx, dy) {
     if (!door.opened) return;
   }
 
-  if (enemyTiles.has(tile) && !fightEnemy(tile, targetX, targetY)) return;
+  if (ENEMY_TILES.includes(tile) && !fightEnemy(tile, targetX, targetY)) return;
 
   player.x = targetX;
   player.y = targetY;
@@ -64,7 +69,7 @@ function movePlayer(dx, dy) {
     player.x = transition.x;
     player.y = transition.y;
     ui.setMessage(transition.message);
-  } else if (!enemyTiles.has(tile) && !itemAndDoorTiles.includes(tile)) {
+  } else if (!ENEMY_TILES.includes(tile) && !itemAndDoorTiles.includes(tile)) {
     ui.setMessage(`${world[currentFloor].name} is quiet...`);
   }
 
@@ -84,7 +89,7 @@ function fightEnemy(type, x, y) {
   }
   if (combat.outcome === "blocked") return false;
 
-  map.setTile(world, currentFloor, x, y, ".");
+  map.setTile(world, currentFloor, x, y, TILE.FLOOR);
   return true;
 }
 

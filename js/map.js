@@ -2,9 +2,32 @@
 
 window.PixelTower = window.PixelTower || {};
 
-// Editable 12x12 floor data.
-// # wall, . floor, U upstairs, D downstairs, K key, Y door,
-// R red crystal, B blue crystal, p potion, 1/2/3 enemies.
+PixelTower.TILE = Object.freeze({
+  WALL: "#",
+  FLOOR: ".",
+  YELLOW_KEY: "K",
+  YELLOW_DOOR: "Y",
+  RED_CRYSTAL: "R",
+  BLUE_CRYSTAL: "B",
+  POTION: "p",
+  UPSTAIRS: "U",
+  DOWNSTAIRS: "D",
+  ENEMY_MOSS_CRAWLER: "1",
+  ENEMY_EMBER_HORN: "2",
+  ENEMY_VOID_SENTINEL: "3"
+});
+
+PixelTower.ENEMY_TILES = Object.freeze([
+  PixelTower.TILE.ENEMY_MOSS_CRAWLER,
+  PixelTower.TILE.ENEMY_EMBER_HORN,
+  PixelTower.TILE.ENEMY_VOID_SENTINEL
+]);
+
+// Editable 12x12 floor data tile legend:
+// # WALL                 . FLOOR                 K YELLOW_KEY
+// Y YELLOW_DOOR          R RED_CRYSTAL           B BLUE_CRYSTAL
+// p POTION               U UPSTAIRS              D DOWNSTAIRS
+// 1 ENEMY_MOSS_CRAWLER   2 ENEMY_EMBER_HORN      3 ENEMY_VOID_SENTINEL
 PixelTower.floorDefinitions = [
   {
     name: "Mossy Gate",
@@ -71,7 +94,7 @@ PixelTower.map = {
   },
 
   tileAt(world, floorIndex, x, y) {
-    return world[floorIndex]?.tiles[y]?.[x] ?? "#";
+    return world[floorIndex]?.tiles[y]?.[x] ?? PixelTower.TILE.WALL;
   },
 
   setTile(world, floorIndex, x, y, tile) {
