@@ -9,6 +9,8 @@ PixelTower.ui = (() => {
     defence: document.querySelector("#defence"),
     gold: document.querySelector("#gold"),
     keys: document.querySelector("#keys"),
+    level: document.querySelector("#level"),
+    exp: document.querySelector("#exp"),
     floor: document.querySelector("#floor")
   };
   const message = document.querySelector("#message");
@@ -16,6 +18,13 @@ PixelTower.ui = (() => {
   const overlayTitle = document.querySelector("#overlay-title");
   const overlayMessage = document.querySelector("#overlay-message");
   const restartButton = document.querySelector("#restart");
+  const shopOverlay = document.querySelector("#shop-overlay");
+  const shopTitle = document.querySelector("#shop-title");
+  const shopCurrencyLabel = document.querySelector("#shop-currency-label");
+  const shopCurrency = document.querySelector("#shop-currency");
+  const shopOptions = document.querySelector("#shop-options");
+  const shopFeedback = document.querySelector("#shop-feedback");
+  const shopCloseButton = document.querySelector("#shop-close");
 
   function updateHud(player, floorNumber) {
     hud.hp.textContent = player.hp;
@@ -23,6 +32,8 @@ PixelTower.ui = (() => {
     hud.defence.textContent = player.defence;
     hud.gold.textContent = player.gold;
     hud.keys.textContent = player.yellowKeys;
+    hud.level.textContent = player.level;
+    hud.exp.textContent = player.exp;
     hud.floor.textContent = floorNumber;
   }
 
@@ -49,12 +60,62 @@ PixelTower.ui = (() => {
     restartButton.addEventListener("click", onRestart);
   }
 
+  function showShop(shop, currencyAmount) {
+    shopTitle.textContent = shop.name;
+    shopCurrencyLabel.textContent = shop.currencyLabel;
+    updateShopCurrency(currencyAmount);
+    setShopFeedback("Choose an upgrade.", true);
+    shopOptions.replaceChildren();
+
+    for (const option of shop.options) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "shop-option";
+      button.dataset.optionId = option.id;
+      button.textContent = `${option.cost} ${shop.currencyLabel} → ${option.label}`;
+      shopOptions.append(button);
+    }
+
+    shopOverlay.hidden = false;
+    shopOptions.querySelector("button")?.focus();
+  }
+
+  function hideShop() {
+    shopOverlay.hidden = true;
+  }
+
+  function updateShopCurrency(amount) {
+    shopCurrency.textContent = amount;
+  }
+
+  function setShopFeedback(text, isSuccess) {
+    shopFeedback.textContent = text;
+    shopFeedback.dataset.success = String(isSuccess);
+  }
+
+  function bindShopPurchase(onPurchase) {
+    shopOptions.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-option-id]");
+      if (button) onPurchase(button.dataset.optionId);
+    });
+  }
+
+  function bindShopClose(onClose) {
+    shopCloseButton.addEventListener("click", onClose);
+  }
+
   return {
     updateHud,
     setMessage,
     getMessage,
     hideOverlay,
     showOverlay,
-    bindRestart
+    bindRestart,
+    showShop,
+    hideShop,
+    updateShopCurrency,
+    setShopFeedback,
+    bindShopPurchase,
+    bindShopClose
   };
 })();

@@ -2,26 +2,34 @@
 
 const canvas = document.querySelector("#game");
 const context = canvas.getContext("2d");
-const { map, renderer, interactions, ui, input, TILE, ENEMY_TILES } = PixelTower;
+const { map, renderer, interactions, shops, ui, input, TILE, ENEMY_TILES } = PixelTower;
 const itemAndDoorTiles = [
   TILE.YELLOW_KEY,
   TILE.RED_CRYSTAL,
   TILE.BLUE_CRYSTAL,
   TILE.POTION,
-  TILE.YELLOW_DOOR
+  TILE.RED_POTION,
+  TILE.BLUE_POTION,
+  TILE.IRON_SWORD,
+  TILE.IRON_SHIELD,
+  TILE.YELLOW_DOOR,
+  TILE.GATE
 ];
 
 let player;
 let world;
 let currentFloor;
 let gameState;
+let activeShop;
 
 function resetGame() {
   player = PixelTower.createPlayer();
   world = map.createWorld();
   currentFloor = 0;
   gameState = "playing";
+  activeShop = null;
   ui.hideOverlay();
+  ui.hideShop();
   ui.setMessage("Climb the tower and gather what you need.");
   updateView();
 }
@@ -34,12 +42,14 @@ function updateView() {
 function movePlayer(dx, dy) {
   if (gameState !== "playing") return;
 
+  player.direction = getMovementDirection(dx, dy);
   const targetX = player.x + dx;
   const targetY = player.y + dy;
   const tile = map.tileAt(world, currentFloor, targetX, targetY);
 
   if (tile === TILE.WALL) {
     ui.setMessage("The stone wall blocks your path.");
+    updateView();
     return;
   }
 
@@ -48,13 +58,32 @@ function movePlayer(dx, dy) {
       player, world, floorIndex: currentFloor, x: targetX, y: targetY
     });
     ui.setMessage(door.message);
-    if (!door.opened) return;
+    if (!door.opened) {
+      updateView();
+      return;
+    }
   }
 
-  if (ENEMY_TILES.includes(tile) && !fightEnemy(tile, targetX, targetY)) return;
+  const shop = shops.getDefinition(tile);
+  if (shop) {
+    openShop(shop);
+    return;
+  }
+
+  if (tile === TILE.GATE) {
+    ui.setMessage(interactions.openGate({
+      world, floorIndex: currentFloor, x: targetX, y: targetY
+    }));
+  }
+
+  if (ENEMY_TILES.includes(tile) && !fightEnemy(tile, targetX, targetY)) {
+    if (gameState === "playing") updateView();
+    return;
+  }
 
   player.x = targetX;
   player.y = targetY;
+  player.walkFrame = player.walkFrame === 0 ? 1 : 0;
 
   const itemMessage = interactions.collectItem({
     tile, player, world, floorIndex: currentFloor, x: targetX, y: targetY
@@ -76,6 +105,40 @@ function movePlayer(dx, dy) {
   updateView();
 }
 
+function getMovementDirection(dx, dy) {
+  if (dy < 0) return "up";
+  if (dy > 0) return "down";
+  if (dx < 0) return "left";
+  return "right";
+}
+
+function openShop(shop) {
+  gameState = "shopping";
+  activeShop = shop;
+  renderer.draw(context, { world, floorIndex: currentFloor, player });
+  ui.showShop(shop, player[shop.currency]);
+}
+
+function closeShop() {
+  if (gameState !== "shopping") return false;
+
+  gameState = "playing";
+  activeShop = null;
+  ui.hideShop();
+  return true;
+}
+
+function purchaseFromShop(optionId) {
+  if (gameState !== "shopping" || !activeShop) return;
+
+  const result = shops.purchase(player, activeShop, optionId);
+  ui.setShopFeedback(result.message, result.success);
+  if (!result.success) return;
+
+  ui.updateHud(player, currentFloor + 1);
+  ui.updateShopCurrency(player[activeShop.currency]);
+}
+
 function fightEnemy(type, x, y) {
   const enemy = PixelTower.createEnemy(type, x, y);
   const combat = PixelTower.resolveCombat(player, enemy);
@@ -89,6 +152,8 @@ function fightEnemy(type, x, y) {
   }
   if (combat.outcome === "blocked") return false;
 
+  player.exp += enemy.exp;
+  ui.setMessage(`${ui.getMessage()} Earned ${enemy.exp} EXP.`);
   map.setTile(world, currentFloor, x, y, TILE.FLOOR);
   return true;
 }
@@ -105,5 +170,8 @@ function endGame(title, text) {
 }
 
 input.bindMovement(movePlayer);
+input.bindEscape(closeShop);
 ui.bindRestart(resetGame);
+ui.bindShopPurchase(purchaseFromShop);
+ui.bindShopClose(closeShop);
 resetGame();

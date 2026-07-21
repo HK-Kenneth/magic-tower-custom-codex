@@ -10,6 +10,14 @@ PixelTower.TILE = Object.freeze({
   RED_CRYSTAL: "R",
   BLUE_CRYSTAL: "B",
   POTION: "p",
+  RED_POTION: "r",
+  BLUE_POTION: "b",
+  IRON_SWORD: "s",
+  IRON_SHIELD: "h",
+  GATE: "G",
+  EXP_SHOP: "e",
+  COIN_SHOP: "c",
+  ADVANCED_COIN_SHOP: "a",
   UPSTAIRS: "U",
   DOWNSTAIRS: "D",
   ENEMY_MOSS_CRAWLER: "1",
@@ -28,18 +36,21 @@ PixelTower.ENEMY_TILES = Object.freeze([
 // Y YELLOW_DOOR          R RED_CRYSTAL           B BLUE_CRYSTAL
 // p POTION               U UPSTAIRS              D DOWNSTAIRS
 // 1 ENEMY_MOSS_CRAWLER   2 ENEMY_EMBER_HORN      3 ENEMY_VOID_SENTINEL
+// r RED_POTION           b BLUE_POTION           s IRON_SWORD
+// h IRON_SHIELD          G GATE
+// e EXP_SHOP             c COIN_SHOP             a ADVANCED_COIN_SHOP
 PixelTower.floorDefinitions = [
   {
     name: "Mossy Gate",
     tiles: [
       "############",
-      "#..........#",
+      "#..r....e..#",
       "#.###.####.#",
-      "#...#....#.#",
+      "#.s.#....#.#",
       "###.Y.##.#.#",
       "#...#R.#...#",
       "#.###..###.#",
-      "#..1.......#",
+      "#..1...G...#",
       "#.#####.##.#",
       "#.....B..p.#",
       "#K.###....U#",
@@ -50,15 +61,15 @@ PixelTower.floorDefinitions = [
     name: "Amber Halls",
     tiles: [
       "############",
-      "#U...#....2#",
+      "#U..c#....2#",
       "#.##.#.###.#",
-      "#..K.#.....#",
+      "#..K.#..h..#",
       "##.###.###.#",
       "#..Y...B...#",
       "#.####.###.#",
-      "#....1.....#",
+      "#....1..G..#",
       "#.##...###.#",
-      "#R....#..p.#",
+      "#R.b..#..p.#",
       "#....3....D#",
       "############"
     ]
@@ -67,15 +78,15 @@ PixelTower.floorDefinitions = [
     name: "Starlit Crown",
     tiles: [
       "############",
-      "#D.....#...#",
+      "#D..r..#...#",
       "#.###..#.K.#",
       "#...2..#...#",
       "###.##.###.#",
-      "#R..Y......#",
+      "#R..Y...G..#",
       "#.####.###.#",
       "#...1...B..#",
       "#.##.###.#.#",
-      "#....3..p..#",
+      "#....3..p.a#",
       "#.#####...U#",
       "############"
     ]

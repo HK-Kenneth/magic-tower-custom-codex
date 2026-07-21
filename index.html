@@ -20,6 +20,8 @@
       <div><span>DEF</span><strong id="defence">8</strong></div>
       <div><span>GOLD</span><strong id="gold">0</strong></div>
       <div><span>KEYS</span><strong id="keys">0</strong></div>
+      <div><span>LEVEL</span><strong id="level">1</strong></div>
+      <div><span>EXP</span><strong id="exp">0</strong></div>
       <div><span>FLOOR</span><strong id="floor">1</strong></div>
     </section>
 
@@ -29,6 +31,15 @@
         <h2 id="overlay-title"></h2>
         <p id="overlay-message"></p>
         <button id="restart" type="button">Restart</button>
+      </section>
+      <section id="shop-overlay" class="shop-overlay" hidden>
+        <div class="shop-panel" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+          <h2 id="shop-title"></h2>
+          <p class="shop-currency"><span id="shop-currency-label"></span>: <strong id="shop-currency"></strong></p>
+          <div id="shop-options" class="shop-options"></div>
+          <p id="shop-feedback" class="shop-feedback" aria-live="polite"></p>
+          <button id="shop-close" type="button">Close</button>
+        </div>
       </section>
     </div>
 
@@ -41,6 +52,7 @@
   <script src="js/combat.js"></script>
   <script src="js/render.js"></script>
   <script src="js/interactions.js"></script>
+  <script src="js/shops.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/input.js"></script>
   <script src="js/game.js"></script>

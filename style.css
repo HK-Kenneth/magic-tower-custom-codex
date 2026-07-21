@@ -35,7 +35,7 @@ h1 {
 
 .hud {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(8, 1fr);
   gap: 6px;
   margin-bottom: 10px;
 }
@@ -78,6 +78,45 @@ canvas {
 .overlay h2 { margin: 0; color: #ffd166; font-size: clamp(1.8rem, 8vw, 3rem); }
 .overlay p { max-width: 32rem; }
 
+.shop-overlay {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  background: #0d1020e8;
+}
+
+.shop-overlay[hidden] { display: none; }
+
+.shop-panel {
+  width: min(420px, 100%);
+  border: 4px solid #4a4d76;
+  padding: 20px;
+  background: #171a30;
+  text-align: center;
+  box-shadow: 6px 6px 0 #090b18;
+}
+
+.shop-panel h2 { margin: 0; color: #ffd166; }
+.shop-currency { color: #a7f3e7; }
+
+.shop-options {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.shop-option { width: 100%; }
+
+.shop-feedback {
+  min-height: 2.4em;
+  color: #ffd166;
+}
+
+.shop-feedback[data-success="false"] { color: #ff8092; }
+
 button {
   justify-self: center;
   border: 0;
@@ -96,6 +135,6 @@ kbd { margin: 0 2px; border: 1px solid #6f739e; padding: 1px 4px; background: #2
 
 @media (max-width: 480px) {
   body { padding: 12px; }
-  .hud { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .hud { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hud strong { font-size: 0.85rem; }
 }
