@@ -2,27 +2,111 @@
 
 window.PixelTower = window.PixelTower || {};
 
-// # = wall, . = floor, P = player, E = enemy, S = staircase
+PixelTower.TILE = Object.freeze({
+  WALL: "#",
+  FLOOR: ".",
+  YELLOW_KEY: "K",
+  YELLOW_DOOR: "Y",
+  RED_CRYSTAL: "R",
+  BLUE_CRYSTAL: "B",
+  POTION: "p",
+  UPSTAIRS: "U",
+  DOWNSTAIRS: "D",
+  ENEMY_MOSS_CRAWLER: "1",
+  ENEMY_EMBER_HORN: "2",
+  ENEMY_VOID_SENTINEL: "3"
+});
+
+PixelTower.ENEMY_TILES = Object.freeze([
+  PixelTower.TILE.ENEMY_MOSS_CRAWLER,
+  PixelTower.TILE.ENEMY_EMBER_HORN,
+  PixelTower.TILE.ENEMY_VOID_SENTINEL
+]);
+
+// Editable 12x12 floor data tile legend:
+// # WALL                 . FLOOR                 K YELLOW_KEY
+// Y YELLOW_DOOR          R RED_CRYSTAL           B BLUE_CRYSTAL
+// p POTION               U UPSTAIRS              D DOWNSTAIRS
+// 1 ENEMY_MOSS_CRAWLER   2 ENEMY_EMBER_HORN      3 ENEMY_VOID_SENTINEL
+PixelTower.floorDefinitions = [
+  {
+    name: "Mossy Gate",
+    tiles: [
+      "############",
+      "#..........#",
+      "#.###.####.#",
+      "#...#....#.#",
+      "###.Y.##.#.#",
+      "#...#R.#...#",
+      "#.###..###.#",
+      "#..1.......#",
+      "#.#####.##.#",
+      "#.....B..p.#",
+      "#K.###....U#",
+      "############"
+    ]
+  },
+  {
+    name: "Amber Halls",
+    tiles: [
+      "############",
+      "#U...#....2#",
+      "#.##.#.###.#",
+      "#..K.#.....#",
+      "##.###.###.#",
+      "#..Y...B...#",
+      "#.####.###.#",
+      "#....1.....#",
+      "#.##...###.#",
+      "#R....#..p.#",
+      "#....3....D#",
+      "############"
+    ]
+  },
+  {
+    name: "Starlit Crown",
+    tiles: [
+      "############",
+      "#D.....#...#",
+      "#.###..#.K.#",
+      "#...2..#...#",
+      "###.##.###.#",
+      "#R..Y......#",
+      "#.####.###.#",
+      "#...1...B..#",
+      "#.##.###.#.#",
+      "#....3..p..#",
+      "#.#####...U#",
+      "############"
+    ]
+  }
+];
+
 PixelTower.map = {
   width: 12,
   height: 12,
-  floor: 1,
-  tiles: [
-    "############",
-    "#P...#.....#",
-    "#.##.#.###.#",
-    "#....#...#.#",
-    "####.###.#.#",
-    "#......#.#.#",
-    "#.####.#.#.#",
-    "#.#..#...#.#",
-    "#.#E.#####.#",
-    "#.#........#",
-    "#........#S#",
-    "############"
-  ],
 
-  tileAt(x, y) {
-    return this.tiles[y]?.[x] ?? "#";
+  createWorld() {
+    return PixelTower.floorDefinitions.map((floor) => ({
+      name: floor.name,
+      tiles: floor.tiles.map((row) => row.split(""))
+    }));
+  },
+
+  tileAt(world, floorIndex, x, y) {
+    return world[floorIndex]?.tiles[y]?.[x] ?? PixelTower.TILE.WALL;
+  },
+
+  setTile(world, floorIndex, x, y, tile) {
+    world[floorIndex].tiles[y][x] = tile;
+  },
+
+  findTile(world, floorIndex, tile) {
+    const rows = world[floorIndex].tiles;
+    for (let y = 0; y < rows.length; y += 1) {
+      const x = rows[y].indexOf(tile);
+      if (x !== -1) return { x, y };
+    }
+    return null;
   }
 };

@@ -1,6 +1,6 @@
 # Pixel Tower
 
-Pixel Tower is a small, original pixel-art dungeon game built with HTML5 canvas, CSS, and vanilla JavaScript. Explore a 12×12 floor, choose whether to battle its guardian, and reach the staircase.
+Pixel Tower is a small, original pixel-art dungeon game built with HTML5 canvas, CSS, and vanilla JavaScript. Explore three 12x12 floors, manage keys and upgrades, battle tower creatures, and reach the summit.
 
 ## Play locally
 
@@ -10,7 +10,16 @@ No build step or dependencies are required.
 2. Open `index.html` in a modern web browser.
 3. Move with the arrow keys or WASD.
 
-You can also serve the folder with any basic static file server, but this is optional.
+## Items and tiles
+
+- Yellow keys open yellow doors and are consumed when used.
+- Red crystals permanently add 3 attack.
+- Blue crystals permanently add 3 defence.
+- Small potions restore 30 HP.
+- Aqua stairs go up; violet stairs go down.
+- Three enemy types have different HP, attack, defence, and gold rewards.
+
+Automatic combat uses attack minus defence. You can revisit earlier floors, and defeated enemies, collected items, and opened doors remain gone until the run restarts.
 
 ## Deploy to GitHub Pages
 
@@ -24,17 +33,9 @@ All paths are relative, so the game works from a GitHub Pages project site witho
 
 ## Project files
 
-- `index.html` contains the page structure, HUD, canvas, and game overlays.
-- `style.css` provides the responsive pixel-inspired presentation.
-- `js/map.js` defines the 12×12 floor and its tile lookup.
-- `js/player.js` creates the player and enemy state.
+- `index.html` contains the page structure, HUD, canvas, and overlays.
+- `style.css` provides the existing responsive pixel-inspired presentation.
+- `js/map.js` contains the three editable floor maps and mutable map helpers.
+- `js/player.js` creates player state and defines the three enemy types.
 - `js/combat.js` resolves automatic battles.
-- `js/game.js` coordinates input, game state, the HUD, and canvas drawing.
-
-## Rules
-
-- Walls block movement.
-- Walking into the guardian starts automatic combat.
-- Combat damage is based on attack minus defence; the guardian retaliates between player attacks.
-- The guardian is optional. Reach the staircase to complete the floor.
-- If HP reaches zero, restart from the Game Over screen.
+- `js/game.js` coordinates input, floor travel, items, retained state, HUD, and drawing.
