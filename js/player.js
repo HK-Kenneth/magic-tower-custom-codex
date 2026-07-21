@@ -11,6 +11,8 @@ PixelTower.createPlayer = function createPlayer() {
     defence: 8,
     gold: 0,
     yellowKeys: 0,
+    redKeys: 0,
+    blueKeys: 0,
     level: 1,
     exp: 0,
     direction: "down",
