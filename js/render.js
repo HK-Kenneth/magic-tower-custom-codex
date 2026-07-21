@@ -40,8 +40,18 @@ PixelTower.renderer = (() => {
     if (tile === TILE.UPSTAIRS || tile === TILE.DOWNSTAIRS) {
       drawStaircase(context, px, py, tile === TILE.UPSTAIRS);
     }
-    if (tile === TILE.YELLOW_KEY) drawKey(context, px, py);
-    if (tile === TILE.YELLOW_DOOR) drawDoor(context, px, py);
+    if (tile === TILE.YELLOW_KEY) drawKey(context, px, py, "#ffd166");
+    if (tile === TILE.RED_KEY) drawKey(context, px, py, "#ff5c6c");
+    if (tile === TILE.BLUE_KEY) drawKey(context, px, py, "#55a7ff");
+    if (tile === TILE.YELLOW_DOOR) {
+      drawDoor(context, px, py, "#9b671f", "#e7af3d", "#fff0a6");
+    }
+    if (tile === TILE.RED_DOOR) {
+      drawDoor(context, px, py, "#7e2836", "#d94058", "#ffb0bb");
+    }
+    if (tile === TILE.BLUE_DOOR) {
+      drawDoor(context, px, py, "#245b91", "#397fd1", "#b9e0ff");
+    }
     if (tile === TILE.RED_CRYSTAL || tile === TILE.BLUE_CRYSTAL) {
       drawCrystal(context, px, py, tile);
     }
@@ -67,22 +77,22 @@ PixelTower.renderer = (() => {
     }
   }
 
-  function drawKey(context, px, py) {
-    context.fillStyle = "#ffd166";
+  function drawKey(context, px, py, colour) {
+    context.fillStyle = colour;
     context.fillRect(px + 11, py + 12, 16, 16);
     context.fillStyle = "#171a30";
     context.fillRect(px + 16, py + 17, 6, 6);
-    context.fillStyle = "#ffd166";
+    context.fillStyle = colour;
     context.fillRect(px + 24, py + 19, 14, 6);
     context.fillRect(px + 33, py + 24, 5, 7);
   }
 
-  function drawDoor(context, px, py) {
-    context.fillStyle = "#9b671f";
+  function drawDoor(context, px, py, frameColour, panelColour, knobColour) {
+    context.fillStyle = frameColour;
     context.fillRect(px + 8, py + 5, 32, 40);
-    context.fillStyle = "#e7af3d";
+    context.fillStyle = panelColour;
     context.fillRect(px + 12, py + 9, 24, 32);
-    context.fillStyle = "#fff0a6";
+    context.fillStyle = knobColour;
     context.fillRect(px + 29, py + 25, 4, 4);
   }
 

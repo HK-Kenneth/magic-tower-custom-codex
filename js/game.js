@@ -5,6 +5,8 @@ const context = canvas.getContext("2d");
 const { map, renderer, interactions, shops, ui, input, TILE, ENEMY_TILES } = PixelTower;
 const itemAndDoorTiles = [
   TILE.YELLOW_KEY,
+  TILE.RED_KEY,
+  TILE.BLUE_KEY,
   TILE.RED_CRYSTAL,
   TILE.BLUE_CRYSTAL,
   TILE.POTION,
@@ -13,6 +15,8 @@ const itemAndDoorTiles = [
   TILE.IRON_SWORD,
   TILE.IRON_SHIELD,
   TILE.YELLOW_DOOR,
+  TILE.RED_DOOR,
+  TILE.BLUE_DOOR,
   TILE.GATE
 ];
 
@@ -53,9 +57,9 @@ function movePlayer(dx, dy) {
     return;
   }
 
-  if (tile === TILE.YELLOW_DOOR) {
+  if (interactions.isDoor(tile)) {
     const door = interactions.tryOpenDoor({
-      player, world, floorIndex: currentFloor, x: targetX, y: targetY
+      tile, player, world, floorIndex: currentFloor, x: targetX, y: targetY
     });
     ui.setMessage(door.message);
     if (!door.opened) {

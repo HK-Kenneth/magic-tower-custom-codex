@@ -4,10 +4,35 @@ window.PixelTower = window.PixelTower || {};
 
 PixelTower.interactions = (() => {
   const { TILE } = PixelTower;
-  const itemEffects = Object.freeze({
-    [TILE.YELLOW_KEY]: {
-      stat: "yellowKeys", amount: 1, message: "You found a yellow key."
+  const keyColours = Object.freeze([
+    {
+      keyTile: TILE.YELLOW_KEY,
+      doorTile: TILE.YELLOW_DOOR,
+      inventoryProperty: "yellowKeys",
+      pickupMessage: "You found a yellow key.",
+      successMessage: "You used a yellow key.",
+      failureMessage: "The yellow door needs a yellow key."
     },
+    {
+      keyTile: TILE.RED_KEY,
+      doorTile: TILE.RED_DOOR,
+      inventoryProperty: "redKeys",
+      pickupMessage: "Picked up a red key.",
+      successMessage: "Used a red key.",
+      failureMessage: "You need a red key."
+    },
+    {
+      keyTile: TILE.BLUE_KEY,
+      doorTile: TILE.BLUE_DOOR,
+      inventoryProperty: "blueKeys",
+      pickupMessage: "Picked up a blue key.",
+      successMessage: "Used a blue key.",
+      failureMessage: "You need a blue key."
+    }
+  ]);
+  const keysByTile = Object.fromEntries(keyColours.map((key) => [key.keyTile, key]));
+  const doorsByTile = Object.fromEntries(keyColours.map((key) => [key.doorTile, key]));
+  const itemEffects = Object.freeze({
     [TILE.RED_CRYSTAL]: {
       stat: "attack", amount: 3, message: "Red crystal: attack increased by 3."
     },
@@ -31,17 +56,29 @@ PixelTower.interactions = (() => {
     }
   });
 
-  function tryOpenDoor({ player, world, floorIndex, x, y }) {
-    if (player.yellowKeys === 0) {
-      return { opened: false, message: "The yellow door needs a yellow key." };
+  function isDoor(tile) {
+    return Boolean(doorsByTile[tile]);
+  }
+
+  function tryOpenDoor({ tile, player, world, floorIndex, x, y }) {
+    const door = doorsByTile[tile];
+    if (player[door.inventoryProperty] === 0) {
+      return { opened: false, message: door.failureMessage };
     }
 
-    player.yellowKeys -= 1;
+    player[door.inventoryProperty] -= 1;
     PixelTower.map.setTile(world, floorIndex, x, y, TILE.FLOOR);
-    return { opened: true, message: "You used a yellow key." };
+    return { opened: true, message: door.successMessage };
   }
 
   function collectItem({ tile, player, world, floorIndex, x, y }) {
+    const key = keysByTile[tile];
+    if (key) {
+      player[key.inventoryProperty] += 1;
+      PixelTower.map.setTile(world, floorIndex, x, y, TILE.FLOOR);
+      return key.pickupMessage;
+    }
+
     const effect = itemEffects[tile];
     if (!effect) return null;
 
@@ -82,5 +119,5 @@ PixelTower.interactions = (() => {
     return null;
   }
 
-  return { tryOpenDoor, collectItem, openGate, getFloorTransition };
+  return { isDoor, tryOpenDoor, collectItem, openGate, getFloorTransition };
 })();
