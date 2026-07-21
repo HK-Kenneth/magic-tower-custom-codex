@@ -68,7 +68,7 @@ PixelTower.ui = (() => {
     shopTitle.textContent = shop.name;
     shopCurrencyLabel.textContent = shop.currencyLabel;
     updateShopCurrency(currencyAmount);
-    setShopFeedback("Choose an upgrade.", true);
+    setShopFeedback("Choose an upgrade.", "info");
     shopOptions.replaceChildren();
 
     for (const option of shop.options) {
@@ -92,9 +92,9 @@ PixelTower.ui = (() => {
     shopCurrency.textContent = amount;
   }
 
-  function setShopFeedback(text, isSuccess) {
+  function setShopFeedback(text, type) {
     shopFeedback.textContent = text;
-    shopFeedback.dataset.success = String(isSuccess);
+    shopFeedback.dataset.type = type;
   }
 
   function bindShopPurchase(onPurchase) {

@@ -136,7 +136,7 @@ function purchaseFromShop(optionId) {
   if (gameState !== "shopping" || !activeShop) return;
 
   const result = shops.purchase(player, activeShop, optionId);
-  ui.setShopFeedback(result.message, result.success);
+  ui.setShopFeedback(result.message, result.type);
   if (!result.success) return;
 
   ui.updateHud(player, currentFloor + 1);
