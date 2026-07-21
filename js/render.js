@@ -3,7 +3,7 @@
 window.PixelTower = window.PixelTower || {};
 
 PixelTower.renderer = (() => {
-  const tileSize = 48;
+  const tileSize = PixelTower.TILE_SIZE;
   const { TILE, ENEMY_TILES } = PixelTower;
 
   function draw(context, { world, floorIndex, player }) {
@@ -28,6 +28,11 @@ PixelTower.renderer = (() => {
       context.fillRect(px + 3, py + 3, 42, 18);
       context.fillRect(px + 3, py + 27, 19, 18);
       context.fillRect(px + 27, py + 27, 18, 18);
+      return;
+    }
+
+    if (tile === TILE.LAVA) {
+      drawLava(context, px, py);
       return;
     }
 
@@ -65,6 +70,20 @@ PixelTower.renderer = (() => {
     if (tile === TILE.COIN_SHOP) drawCoinShop(context, px, py);
     if (tile === TILE.ADVANCED_COIN_SHOP) drawAdvancedCoinShop(context, px, py);
     if (ENEMY_TILES.includes(tile)) drawEnemy(context, px, py, tile);
+  }
+
+  function drawLava(context, px, py) {
+    context.fillStyle = "#6e1f24";
+    context.fillRect(px, py, tileSize, tileSize);
+    context.fillStyle = "#d9472f";
+    context.fillRect(px + 4, py + 8, 18, 7);
+    context.fillRect(px + 25, py + 27, 19, 8);
+    context.fillStyle = "#ff9b42";
+    context.fillRect(px + 10, py + 18, 29, 6);
+    context.fillRect(px + 5, py + 38, 15, 5);
+    context.fillStyle = "#ffd166";
+    context.fillRect(px + 16, py + 20, 10, 3);
+    context.fillRect(px + 31, py + 29, 8, 3);
   }
 
   function drawStaircase(context, px, py, pointsUp) {

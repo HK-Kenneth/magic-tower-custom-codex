@@ -2,7 +2,7 @@
 
 const canvas = document.querySelector("#game");
 const context = canvas.getContext("2d");
-const { map, renderer, interactions, shops, ui, input, TILE, ENEMY_TILES } = PixelTower;
+const { map, renderer, interactions, shops, ui, input, TILE, ENEMY_TILES, BLOCKED_TILES } = PixelTower;
 const itemAndDoorTiles = [
   TILE.YELLOW_KEY,
   TILE.RED_KEY,
@@ -51,8 +51,8 @@ function movePlayer(dx, dy) {
   const targetY = player.y + dy;
   const tile = map.tileAt(world, currentFloor, targetX, targetY);
 
-  if (tile === TILE.WALL) {
-    ui.setMessage("The stone wall blocks your path.");
+  if (BLOCKED_TILES.includes(tile)) {
+    ui.setMessage(tile === TILE.LAVA ? "The lava blocks your path." : "The stone wall blocks your path.");
     updateView();
     return;
   }
