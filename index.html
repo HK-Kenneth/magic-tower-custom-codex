@@ -32,6 +32,15 @@
         <p id="overlay-message"></p>
         <button id="restart" type="button">Restart</button>
       </section>
+      <section id="shop-overlay" class="shop-overlay" hidden>
+        <div class="shop-panel" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+          <h2 id="shop-title"></h2>
+          <p class="shop-currency"><span id="shop-currency-label"></span>: <strong id="shop-currency"></strong></p>
+          <div id="shop-options" class="shop-options"></div>
+          <p id="shop-feedback" class="shop-feedback" aria-live="polite"></p>
+          <button id="shop-close" type="button">Close</button>
+        </div>
+      </section>
     </div>
 
     <p id="message" class="message" aria-live="polite">Loading tower...</p>
@@ -43,6 +52,7 @@
   <script src="js/combat.js"></script>
   <script src="js/render.js"></script>
   <script src="js/interactions.js"></script>
+  <script src="js/shops.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/input.js"></script>
   <script src="js/game.js"></script>

@@ -19,5 +19,12 @@ PixelTower.input = (() => {
     });
   }
 
-  return { bindMovement };
+  function bindEscape(onEscape) {
+    window.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      if (onEscape()) event.preventDefault();
+    });
+  }
+
+  return { bindMovement, bindEscape };
 })();

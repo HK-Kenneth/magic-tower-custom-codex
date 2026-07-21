@@ -2,7 +2,7 @@
 
 const canvas = document.querySelector("#game");
 const context = canvas.getContext("2d");
-const { map, renderer, interactions, ui, input, TILE, ENEMY_TILES } = PixelTower;
+const { map, renderer, interactions, shops, ui, input, TILE, ENEMY_TILES } = PixelTower;
 const itemAndDoorTiles = [
   TILE.YELLOW_KEY,
   TILE.RED_CRYSTAL,
@@ -20,13 +20,16 @@ let player;
 let world;
 let currentFloor;
 let gameState;
+let activeShop;
 
 function resetGame() {
   player = PixelTower.createPlayer();
   world = map.createWorld();
   currentFloor = 0;
   gameState = "playing";
+  activeShop = null;
   ui.hideOverlay();
+  ui.hideShop();
   ui.setMessage("Climb the tower and gather what you need.");
   updateView();
 }
@@ -59,6 +62,12 @@ function movePlayer(dx, dy) {
       updateView();
       return;
     }
+  }
+
+  const shop = shops.getDefinition(tile);
+  if (shop) {
+    openShop(shop);
+    return;
   }
 
   if (tile === TILE.GATE) {
@@ -103,6 +112,33 @@ function getMovementDirection(dx, dy) {
   return "right";
 }
 
+function openShop(shop) {
+  gameState = "shopping";
+  activeShop = shop;
+  renderer.draw(context, { world, floorIndex: currentFloor, player });
+  ui.showShop(shop, player[shop.currency]);
+}
+
+function closeShop() {
+  if (gameState !== "shopping") return false;
+
+  gameState = "playing";
+  activeShop = null;
+  ui.hideShop();
+  return true;
+}
+
+function purchaseFromShop(optionId) {
+  if (gameState !== "shopping" || !activeShop) return;
+
+  const result = shops.purchase(player, activeShop, optionId);
+  ui.setShopFeedback(result.message, result.success);
+  if (!result.success) return;
+
+  ui.updateHud(player, currentFloor + 1);
+  ui.updateShopCurrency(player[activeShop.currency]);
+}
+
 function fightEnemy(type, x, y) {
   const enemy = PixelTower.createEnemy(type, x, y);
   const combat = PixelTower.resolveCombat(player, enemy);
@@ -134,5 +170,8 @@ function endGame(title, text) {
 }
 
 input.bindMovement(movePlayer);
+input.bindEscape(closeShop);
 ui.bindRestart(resetGame);
+ui.bindShopPurchase(purchaseFromShop);
+ui.bindShopClose(closeShop);
 resetGame();

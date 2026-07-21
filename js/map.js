@@ -15,6 +15,9 @@ PixelTower.TILE = Object.freeze({
   IRON_SWORD: "s",
   IRON_SHIELD: "h",
   GATE: "G",
+  EXP_SHOP: "e",
+  COIN_SHOP: "c",
+  ADVANCED_COIN_SHOP: "a",
   UPSTAIRS: "U",
   DOWNSTAIRS: "D",
   ENEMY_MOSS_CRAWLER: "1",
@@ -35,12 +38,13 @@ PixelTower.ENEMY_TILES = Object.freeze([
 // 1 ENEMY_MOSS_CRAWLER   2 ENEMY_EMBER_HORN      3 ENEMY_VOID_SENTINEL
 // r RED_POTION           b BLUE_POTION           s IRON_SWORD
 // h IRON_SHIELD          G GATE
+// e EXP_SHOP             c COIN_SHOP             a ADVANCED_COIN_SHOP
 PixelTower.floorDefinitions = [
   {
     name: "Mossy Gate",
     tiles: [
       "############",
-      "#..r.......#",
+      "#..r....e..#",
       "#.###.####.#",
       "#.s.#....#.#",
       "###.Y.##.#.#",
@@ -57,7 +61,7 @@ PixelTower.floorDefinitions = [
     name: "Amber Halls",
     tiles: [
       "############",
-      "#U...#....2#",
+      "#U..c#....2#",
       "#.##.#.###.#",
       "#..K.#..h..#",
       "##.###.###.#",
@@ -82,7 +86,7 @@ PixelTower.floorDefinitions = [
       "#.####.###.#",
       "#...1...B..#",
       "#.##.###.#.#",
-      "#....3..p..#",
+      "#....3..p.a#",
       "#.#####...U#",
       "############"
     ]
