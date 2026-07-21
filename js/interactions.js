@@ -48,11 +48,13 @@ PixelTower.interactions = (() => {
     [TILE.BLUE_POTION]: {
       stat: "hp", amount: 1000, message: "Blue potion: restored 1000 HP."
     },
+  });
+  const equipmentByTile = Object.freeze({
     [TILE.IRON_SWORD]: {
-      stat: "attack", amount: 10, message: "Iron sword: attack increased by 10."
+      equipmentId: "ironSword", message: "Iron sword: attack increased by 10."
     },
     [TILE.IRON_SHIELD]: {
-      stat: "defence", amount: 10, message: "Iron shield: defence increased by 10."
+      equipmentId: "ironShield", message: "Iron shield: defence increased by 10."
     }
   });
 
@@ -80,11 +82,19 @@ PixelTower.interactions = (() => {
     }
 
     const effect = itemEffects[tile];
-    if (!effect) return null;
+    if (effect) {
+      player[effect.stat] += effect.amount;
+      PixelTower.map.setTile(world, floorIndex, x, y, TILE.FLOOR);
+      return effect.message;
+    }
 
-    player[effect.stat] += effect.amount;
+    const equipmentItem = equipmentByTile[tile];
+    if (!equipmentItem) return null;
+
+    const equipment = PixelTower.catalogues.equipmentById[equipmentItem.equipmentId];
+    player[equipment.stat] += equipment.bonus;
     PixelTower.map.setTile(world, floorIndex, x, y, TILE.FLOOR);
-    return effect.message;
+    return equipmentItem.message;
   }
 
   function openGate({ world, floorIndex, x, y }) {
