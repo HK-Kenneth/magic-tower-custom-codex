@@ -10,3 +10,6 @@ Thumbs.db
 *.log
 *.tmp
 research data.txt
+
+# Archive Artwork
+Artwork/Archive/
