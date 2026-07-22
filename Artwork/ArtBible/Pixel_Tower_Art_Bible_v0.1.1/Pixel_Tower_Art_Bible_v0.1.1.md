@@ -1,6 +1,6 @@
 # Pixel Tower Art Bible
 
-**Version 0.1 · Art Director Working Draft**
+**Version 0.1.1 · Art Director Production-Test Draft**
 
 > **Canonical source format**
 >
@@ -10,12 +10,41 @@
 
 | **Project** | Pixel Tower / Magic Tower Codex |
 | --- | --- |
-| **Document status** | Working draft for production testing |
-| **Primary output** | 48 × 48 transparent pixel sprites |
+| **Document status** | Production-test draft; universal rules are active, deferred items remain under review |
+| **Primary output** | 48 × 48 transparent world sprites and icons; other asset classes require their own specification |
 | **Intended users** | Art Director, AI image generators, sprite editors, developers |
 | **Core priority** | Readability before realism |
 
-Prepared as the initial visual authority for future Species References and sprite production.
+### Machine-readable quick specification
+
+```yaml
+pixel_tower_art_spec:
+  version: 0.1.1
+  world_sprite_canvas: [48, 48]
+  background: transparent
+  production_alpha: binary_0_or_255
+  anti_aliasing: false
+  outline_px: 1
+  shading_levels_per_material: [2, 4]
+  light_direction: top_left
+  saturation: low_to_medium
+  neon: forbidden
+  default_monster_view: front
+  default_npc_view: front
+  equipment_view: front_or_slight_three_quarter
+  default_idle_animation:
+    frames: 2
+    normal_movement_px: 1
+  priority_order:
+    - readability
+    - recognition
+    - consistency
+    - personality
+    - detail
+    - realism
+```
+
+Prepared as the initial visual authority for Species References, sprite production, animation, variants, and integration testing.
 
 ## Contents
 
@@ -31,7 +60,7 @@ Prepared as the initial visual authority for future Species References and sprit
 | **9** | Palette Rules | **21** | Production Workflow |
 | **10** | Pixel Production Specification | **22** | Folder Structure and Naming |
 | **11** | Scale and Proportion System | **23** | Quality Control and Approval |
-| **12** | Monster Design Rules | **24** | Version 0.1 Decisions and Deferred Items |
+| **12** | Monster Design Rules | **24** | Version 0.1.1 Decisions and Deferred Items |
 
 > **HOW TO USE THIS DOCUMENT**
 >
@@ -44,6 +73,12 @@ Prepared as the initial visual authority for future Species References and sprit
 The Pixel Tower Art Bible is the highest-level visual authority for the project. It exists to keep artwork coherent when assets are created by different artists, different AI systems, or at different times. It should be treated as a production contract rather than a mood board.
 
 Whenever an individual prompt, personal preference, generated image, or Species Reference conflicts with this Art Bible, the Art Bible wins unless the Art Director explicitly records a new exception in a later version.
+
+### Requirement keywords
+
+- **MUST / MUST NOT** — non-negotiable production requirement.
+- **SHOULD / SHOULD NOT** — expected default; exceptions require a documented reason.
+- **MAY** — optional choice controlled by the relevant Species or asset reference.
 
 ### The document controls
 
@@ -127,6 +162,17 @@ Magic Tower combat is primarily mathematical. The player evaluates whether an en
 
 At native size and without labels, a reviewer should be able to answer: What type of thing is this? Which species or item family is it? Is it stronger or more important than the basic version? Which direction is it facing?
 
+### Production terminology
+
+| **Term** | **Definition** | **Example** |
+| --- | --- | --- |
+| Species | The biological or structural family. | Slime, Skeleton, Dragon. |
+| Variant | A controlled derivative within one species. | Moss Slime, Ember Slime, Void Slime. |
+| Rank | Encounter hierarchy and narrative importance. | Normal, Elite, Boss. |
+| Gameplay tier | The point in progression where the asset appears. | Early, Mid, Late. |
+
+A complete internal description may therefore read: **Species: Slime · Variant: Ember · Rank: Normal · Gameplay tier: Mid.** Color alone must not ambiguously carry all four meanings.
+
 > **FAILURE CONDITION**
 >
 > If a design becomes understandable only after enlarging it, reading a prompt, or comparing it with another image, it is not production-ready.
@@ -175,7 +221,15 @@ A sprite should have one primary focal point, usually the face or head; one seco
 
 *All assets must feel as if they were made for the same game board.*
 
-The default monster, NPC, and equipment presentation is a front-facing or slight three-quarter front view. The pose may imply depth, but it must remain readable in a tile-based, mostly frontal game. Avoid dramatic perspective, extreme foreshortening, fisheye views, or cinematic camera angles.
+The camera language is locked by asset class. The pose may imply depth, but it must remain readable in a tile-based, mostly frontal game. Avoid dramatic perspective, extreme foreshortening, fisheye views, or cinematic camera angles.
+
+### Facing rules
+
+- Monsters **MUST** face front by default. A stronger three-quarter view requires explicit approval in the Species Reference.
+- NPC world sprites **MUST** face front by default.
+- Equipment and item icons **MAY** use front or slight three-quarter presentation when it improves the functional silhouette.
+- Player directional sprites are governed by a separate four-direction specification and are not restricted to monster idle rules.
+- Facing **MUST NOT** drift between ranks, animation frames, or variants.
 
 ### Framing rules
 
@@ -184,6 +238,14 @@ The default monster, NPC, and equipment presentation is a front-facing or slight
 - Do not crop horns, wings, weapons, hats, or feet unless the design intentionally exceeds the normal scale as a boss.
 - Maintain 2–3 transparent pixels of breathing room around normal assets when practical.
 - Weapons held by characters should remain inside the same 48 × 48 canvas.
+
+### Coordinate and anchor convention
+
+- Canvas coordinates run from **X 0–47** left to right and **Y 0–47** top to bottom.
+- Ground-based world sprites **MUST** share one approved gameplay anchor and baseline.
+- The exact default ground-anchor coordinate remains provisional until the first Slime, Skeleton, NPC, and Player lineup is tested in game.
+- Floating assets use the same horizontal anchor; their resting height **MUST** be documented in the Species Reference.
+- Animation frames **MUST** preserve the gameplay anchor even when visible body pixels move.
 
 ### Silhouette test
 
@@ -201,20 +263,21 @@ The global light direction is fixed at the top-left. This rule applies to monste
 
 - Top and left-facing planes receive the lightest values.
 - Bottom and right-facing planes receive the darkest values.
-- Cast shadows, when used, fall slightly down and to the right.
+- Cast shadows, when used, fall slightly down and to the right. They are optional and **MUST NOT** be baked into character sprites unless the relevant asset specification requires them.
 - Metal highlights appear on upper-left edges, not as random white streaks.
 - Eyes, flames, crystals, and magic may emit light, but their local glow must not reverse the global form lighting.
 - The light source never moves between frames or variants.
 
 ### Forbidden behavior
 
+- Smooth gradients in form shading; the lighting diagram represents discrete value clusters only.
 - Rim lighting from the lower-right.
 - Studio lighting with highlights on both sides.
 - Random highlights used only to make the sprite shiny.
 - Photographic gradients or soft airbrushed shadows.
 - Changing the light direction to suit a pose.
 
-![Fixed top-left lighting rule](assets/lighting_rule.png)
+![Fixed top-left lighting rule; cast shadow is illustrative only](assets/lighting_rule.png)
 
 > **REVIEW QUESTION**
 >
@@ -276,6 +339,12 @@ The following colors are a direction-setting base, not yet a final indexed palet
 #8889A1** | **Warning Accent
 #A06A4F** |
 
+### Reserved gameplay color semantics
+
+Colors that carry direct gameplay meaning are reserved. This includes key and door families, healing and magic items, warning states, and any later UI status colors. Species variants **MUST NOT** use a reserved gameplay color as their dominant accent without Art Director review.
+
+A gameplay color should also have a secondary shape, value, pattern, or icon cue so that important information is not communicated by hue alone. Exact reserved hex values will be locked after environment and UI testing.
+
 ### Elemental color
 
 Elemental variants should not be made by shifting the entire sprite to a bright hue. Preserve the species base colors and change selected accents, surface effects, eyes, core, cracks, or secondary materials. A fire skeleton is still a skeleton first.
@@ -284,18 +353,33 @@ Elemental variants should not be made by shifting the entire sprite to a bright 
 
 *Technical requirements for every deliverable.*
 
+### Asset class matrix
+
+| **Asset class** | **Default canvas** | **Background** | **Default view** | **Animation** |
+| --- | ---: | --- | --- | --- |
+| Monster world sprite | 48 × 48 | Transparent | Front | Two-frame idle |
+| NPC world sprite | 48 × 48 | Transparent | Front | Optional two-frame idle |
+| Player world sprite | 48 × 48 | Transparent | Four directions | Two walk frames per direction; separate specification |
+| Equipment icon | 48 × 48 | Transparent | Front / slight three-quarter | None |
+| Item pickup | 48 × 48 | Transparent | Front | Optional subtle idle |
+| Environment tile | 48 × 48 unless tileset spec overrides | Opaque or transparent | Map perspective | Usually none |
+| UI icon | Defined by UI specification | Transparent | Icon view | Usually none |
+| Art Bible diagram | Unrestricted | Presentation background | Explanatory | None |
+
+The 48 × 48 sprite rules apply to world sprites and icons. Environment, UI, portraits, and explanatory diagrams require their own class-specific rules where stated.
+
 | **Property** | **Required standard** |
 | --- | --- |
-| Canvas | 48 × 48 pixels. |
+| World sprite / standard icon canvas | 48 × 48 pixels. |
 | Background | Fully transparent RGBA. |
 | Anti-aliasing | None. Hard pixel edges only. |
 | Outline | 1 px outer outline; selective interior lines. |
 | Shading | 2–4 levels per material or color family. |
 | Upscaling | Nearest-neighbor only. |
 | File format | PNG for production sprites. |
-| Color mode | RGBA, 8-bit per channel; no indexed conversion unless requested later. |
+| Color mode | RGBA, 8-bit per channel. Production world sprites and icons use binary alpha only: 0 or 255. Partial alpha requires a separate effects specification. |
 | Frame alignment | Same canvas, anchor, and scale across frames. |
-| Unused pixels | Transparent; no hidden background color. |
+| Unused pixels | Fully transparent with RGB values cleared where practical; no hidden matte or background color. |
 
 ### Outline rules
 
@@ -313,15 +397,27 @@ Elemental variants should not be made by shifting the entire sprite to a bright 
 - Four levels are reserved for major forms, bosses, or materials requiring extra separation.
 - Highlights should be sparse and intentional.
 
+### Source artwork versus production PNG
+
+Generated artwork is not automatically production artwork. AI output **MAY** be retained as source material, but a production PNG **MUST** pass technical cleanup.
+
+Production PNG requirements:
+
+- Exactly 48 × 48 for world sprites and standard icons.
+- Alpha values are binary: **0 or 255 only**.
+- Palette and pixel clusters have been inspected at native resolution.
+- Canvas position, facing, anchor, and baseline match the approved reference.
+- No hidden background, matte fringe, soft glow, or generator artefact remains.
+
 ### Transparency check
 
-Inspect the sprite over black, white, and mid-gray backgrounds. There must be no white fringe, matte edge, semi-transparent anti-aliasing, or forgotten background pixels.
+Inspect the sprite over black, white, and mid-gray backgrounds. There must be no white fringe, matte edge, semi-transparent anti-aliasing, or forgotten background pixels. Effects that genuinely require partial alpha must wait for a dedicated effects specification.
 
 ## 11. Scale and Proportion System
 
 *Power is communicated through more than raw size.*
 
-All assets share a 48 × 48 canvas, but not every subject fills it equally. A coherent size system prevents a rat, knight, dragon, potion, and sword from appearing randomly scaled.
+World sprites and standard equipment icons share a 48 × 48 canvas, but not every subject fills it equally. A coherent size system prevents a rat, knight, dragon, potion, and sword from appearing randomly scaled.
 
 | **Class** | **Recommended height** | **Visual mass** | **Typical use** |
 | --- | --- | --- | --- |
@@ -543,9 +639,9 @@ The default production target is a two-frame idle animation. Animation is intent
 
 ### Movement budget
 
-Most animated pixels should move by one pixel. A two-pixel movement is reserved for wing tips, tails, loose cloth, flames, or large bosses when one pixel is visually ineffective. Large internal redraws are not allowed.
+Most animated pixels should move by one pixel. A two-pixel movement is reserved for wing tips, tails, loose cloth, flames, or large bosses when one pixel is visually ineffective. Large internal redraws are not allowed. The gameplay anchor and approved baseline remain fixed unless the asset is explicitly classified as floating.
 
-![Two-frame idle animation guide](assets/idle_animation.png)
+![Two-frame idle animation guide with locked baseline and one-pixel change marking](assets/idle_animation.png)
 
 ### Frame order and playback
 
@@ -637,13 +733,14 @@ SUBJECT
 
 NON-NEGOTIABLE ART RULES
 - Exactly 48 × 48 pixels.
-- Transparent background.
+- Transparent background with binary alpha only: 0 or 255.
 - True pixel art, no anti-aliasing.
 - 1 px outer outline.
 - 2–4 shading levels per material.
 - Fixed top-left lighting; shadows fall lower-right.
 - Low-saturation, limited retro RPG palette.
 - No neon, no soft glow, no gradients, no photorealism.
+- No baked cast shadow unless explicitly requested by the asset specification.
 - Strong readable silhouette at native size.
 - Centered and fully contained in the canvas with stable ground contact.
 
@@ -657,7 +754,7 @@ Return one clean sprite only. No text, frame, mock-up, background, floor tile, c
 Using the attached approved Pixel Tower base sprite as Frame A, create Frame B for a two-frame idle animation.
 
 PRESERVE EXACTLY
-- Same 48 × 48 transparent canvas.
+- Same 48 × 48 transparent canvas with binary alpha only: 0 or 255.
 - Same species design, anatomy, face, pose, equipment, palette, outline, scale, anchor, and top-left lighting.
 - Same pixel-art style with no anti-aliasing.
 
@@ -692,7 +789,7 @@ VARIANT
 - Palette direction: muted, limited, low saturation; no neon.
 
 TECHNICAL RULES
-- Exactly 48 × 48 pixels, transparent background.
+- Exactly 48 × 48 pixels, transparent background with binary alpha only: 0 or 255.
 - No anti-aliasing.
 - 1 px outline.
 - 2–4 shading levels per material.
@@ -705,7 +802,7 @@ Return one variant sprite only. It must be immediately recognizable as the same 
 ### 20.5 Universal negative prompt
 
 ```text
-Avoid: photorealism, digital painting, anime key art, chibi illustration, vector art, smooth gradients, anti-aliasing, sub-pixel edges, soft shadows, bloom, lens flare, neon colors, glossy mobile-game rendering, cinematic perspective, extreme foreshortening, complex background, floor tile, UI frame, text, watermark, signature, multiple sprites, sprite sheet unless requested, random redesign, inconsistent light direction, excessive detail, noisy dithering, color banding, semi-transparent fringe.
+Avoid: photorealism, digital painting, anime key art, chibi illustration, vector art, smooth gradients, anti-aliasing, sub-pixel edges, soft shadows, bloom, lens flare, neon colors, glossy mobile-game rendering, cinematic perspective, extreme foreshortening, complex background, floor tile, UI frame, text, watermark, signature, multiple sprites, sprite sheet unless requested, random redesign, inconsistent light direction, excessive detail, noisy dithering, color banding, semi-transparent fringe, baked cast shadow unless specified.
 ```
 
 ## 21. Production Workflow
@@ -746,25 +843,25 @@ AI output should be treated as source material, not automatically final art. A p
 
 ### Recommended folder structure
 
+Each species owns one canonical reference file inside its production folder. Do not maintain a second top-level Species Reference copy.
+
 ```text
 Artwork/
 ├── ArtBible/
-│   ├── Pixel_Tower_Art_Bible_v0.1.md
+│   ├── Pixel_Tower_Art_Bible_v0.1.1.md
 │   ├── assets/
 │   ├── Exports/
-│   │   └── Pixel_Tower_Art_Bible_v0.1.docx
+│   │   └── Pixel_Tower_Art_Bible_v0.1.1.docx
 │   └── Archive/
-├── SpeciesReferences/
-│   ├── Slime/
-│   ├── Skeleton/
-│   └── Dragon/
 ├── Monsters/
 │   ├── Slime/
-│   │   ├── Reference/
+│   │   ├── species_slime_reference_v01.md
+│   │   ├── ReferenceImages/
 │   │   ├── Base/
 │   │   ├── Animation/
 │   │   ├── Variants/
-│   │   └── Source/
+│   │   ├── Source/
+│   │   └── Archive/
 │   ├── Skeleton/
 │   └── Dragon/
 ├── Equipment/
@@ -776,15 +873,25 @@ Artwork/
 │   ├── Merchant/
 │   ├── Guard/
 │   └── Story/
+├── Player/
+│   ├── Reference/
+│   ├── Base/
+│   ├── Walk/
+│   └── Source/
 ├── UI/
 │   ├── Icons/
 │   ├── Frames/
 │   └── Effects/
 └── Review/
     ├── Pending/
-    ├── Approved/
     └── Rejected/
 ```
+
+### Single source of truth
+
+- The canonical Species Reference lives inside its species folder.
+- `Review/Pending` is temporary. Once approved, an asset moves to the correct production folder; it is not duplicated in a second `Approved` folder.
+- Rejected work may be retained for audit or prompt learning, but **MUST NOT** be reused as a visual reference without explicit approval.
 
 ### Naming convention
 
@@ -802,7 +909,7 @@ Use lowercase snake_case for production PNG files. Keep names descriptive, stabl
 
 ### Source retention
 
-Keep original prompts, source images, edit files, and rejected experiments inside the species Source or Review folders. Production directories should contain only approved, game-ready assets.
+Keep original prompts, source images, and edit files inside the species `Source` folder. Keep rejected experiments in the relevant species `Archive` or the shared `Review/Rejected` folder. Production directories contain only approved, game-ready assets.
 
 ## 23. Quality Control and Approval
 
@@ -811,13 +918,13 @@ Keep original prompts, source images, edit files, and rejected experiments insid
 ### A. Technical checklist
 
 - ☐ Canvas is exactly 48 × 48.
-- ☐ Background is truly transparent.
+- ☐ Background is truly transparent; alpha values are 0 or 255 only.
 - ☐ No anti-aliasing or semi-transparent edge pixels.
 - ☐ 1 px outline is consistent and closed where required.
 - ☐ Palette is limited and low saturation.
 - ☐ Shading uses 2–4 levels per material.
 - ☐ Top-left lighting is consistent.
-- ☐ File is correctly named and stored.
+- ☐ File is correctly named, stored in the single canonical production location, and not duplicated in Review.
 
 ### B. Art-direction checklist
 
@@ -847,6 +954,14 @@ Keep original prompts, source images, edit files, and rejected experiments insid
 - ☐ Equipment icon remains readable at UI scale.
 - ☐ Animation does not distract from movement or strategy.
 
+### Gold standard lineup
+
+After the first production pipeline is approved, create one native-size lineup showing at minimum:
+
+**Player · Slime · Skeleton · NPC · Sword · Boss**
+
+The lineup becomes the primary visual calibration reference for scale, outline, palette discipline, facing, lighting, and detail density. Add paired **DO / DON'T** examples for anti-aliasing, wrong light direction, uncontrolled variants, and over-detailed sprites. Until that lineup exists, the Art Bible and approved Species Reference remain the written authority.
+
 ### Approval states
 
 | **State** | **Meaning** | **Allowed next step** |
@@ -862,11 +977,11 @@ Keep original prompts, source images, edit files, and rejected experiments insid
 >
 > The most visually impressive option is not automatically the correct option. Choose the sprite that best obeys the shared system and remains readable in gameplay.
 
-## 24. Version 0.1 Decisions and Deferred Items
+## 24. Version 0.1.1 Decisions and Deferred Items
 
-*What is locked now, and what should be tested before v0.2.*
+*What is locked now, what changed in v0.1.1, and what should be tested before v0.2.*
 
-### Locked in v0.1
+### Locked in v0.1.1
 
 - Classic 1990s Japanese Magic Tower inspiration.
 - Strategy and readability above visual spectacle.
@@ -880,10 +995,15 @@ Keep original prompts, source images, edit files, and rejected experiments insid
 - Normal / Elite / Boss hierarchy.
 - Two-frame idle animation with small movement and no redesign.
 - Workflow: Art Bible → Species Reference → Sprite → Animation → Variant.
+- Default front-facing view for monsters and NPC world sprites.
+- Species / Variant / Rank / Gameplay Tier are separate production fields.
+- Production world sprites and icons use binary alpha: 0 or 255 only.
+- Ground anchors and baselines must remain stable; exact shared coordinates remain under test.
+- One canonical Species Reference per species folder; no duplicate Approved library.
 
 ### To be tested before v0.2
 
-- Whether all monsters use front view or some species require a stronger three-quarter angle.
+- Which exceptional species, if any, require an approved stronger three-quarter view.
 - Final indexed master palette and exact color count.
 - Shared ground line and exact anchor coordinates for all humanoids.
 - Whether bosses remain 48 × 48 or receive rare multi-tile exceptions.
@@ -894,9 +1014,20 @@ Keep original prompts, source images, edit files, and rejected experiments insid
 - Whether selective colored outlines are allowed globally or only on highlights.
 - Exact equipment tier materials and naming.
 
+### v0.1.1 change record
+
+- Added a machine-readable quick specification and MUST / SHOULD / MAY requirement language.
+- Added asset-class boundaries so 48 × 48 world-sprite rules are not misapplied to every future asset.
+- Locked default facing rules and documented coordinate / anchor behavior.
+- Added binary-alpha production requirements and separated source artwork from production PNGs.
+- Added Species / Variant / Rank / Gameplay Tier definitions and reserved gameplay-color guidance.
+- Simplified the folder structure to one canonical Species Reference per species.
+- Replaced the canvas, idle-animation, and lighting diagrams with clarified non-overlapping versions.
+- Added the future Gold Standard lineup requirement.
+
 ### Recommended next deliverable
 
-Create Pixel Tower Species Reference v0.1 for the first production species—preferably Slime or Skeleton—then use it to test one complete pipeline: base sprite, two-frame idle animation, elite variant, and one elemental variant. Record every ambiguity discovered and update this Art Bible to v0.2.
+Create Pixel Tower Species Reference v0.1 for **Slime**, then use it to test one complete pipeline: base sprite, two-frame idle animation, elite variant, and one elemental variant. Record every ambiguity discovered and update this Art Bible to v0.2 only after the in-game test.
 
 > **ART DIRECTOR SIGN-OFF**
 >
@@ -908,11 +1039,11 @@ Attach this page or copy its contents whenever a sprite assignment is handed to 
 
 | **Always** | **Never** |
 | --- | --- |
-| 48 × 48 transparent canvas. | Anti-aliasing, gradients, bloom, or soft glow. |
+| 48 × 48 transparent canvas with binary alpha. | Anti-aliasing, gradients, bloom, or soft glow. |
 | 1 px outline and 2–4 shading levels. | Neon colors or glossy mobile-game rendering. |
-| Fixed top-left lighting. | A new light direction for a different pose or frame. |
+| Fixed top-left lighting; cast shadow only when specified. | A new light direction or an unapproved baked ground shadow. |
 | Low-saturation limited retro palette. | Photoreal textures or cinematic perspective. |
-| Clear silhouette at native size. | Extra props, backgrounds, text, frames, or mock-ups. |
+| Clear front-facing silhouette at native size by default. | Extra props, backgrounds, text, frames, or mock-ups. |
 | Preserve the approved species design. | Redesign during animation or variant generation. |
 
 ### Required assignment package
@@ -927,9 +1058,9 @@ Attach this page or copy its contents whenever a sprite assignment is handed to 
 ### Minimum handoff sentence
 
 ```text
-Follow Pixel Tower Art Bible v0.1 and the attached approved Species Reference. Preserve the canonical design. Return one 48 × 48 transparent pixel-art asset only, with fixed top-left lighting, no anti-aliasing, no neon, and no redesign.
+Follow Pixel Tower Art Bible v0.1 and the attached approved Species Reference. Preserve the canonical design. Return one 48 × 48 transparent pixel-art asset only, using binary alpha, the approved facing and anchor, fixed top-left lighting, no anti-aliasing, no neon, no baked cast shadow unless specified, and no redesign.
 ```
 
 **READABILITY BEFORE REALISM**
 
-Art Bible v0.1  •  End of document
+Art Bible v0.1.1  •  End of document
