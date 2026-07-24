@@ -3,8 +3,8 @@
 window.PixelTower = window.PixelTower || {};
 
 PixelTower.catalogues = (() => {
-  function freezeEntries(entries) {
-    return Object.freeze(entries.map((entry) => Object.freeze(entry)));
+  function freezeEntries(entries, normalize = (entry) => entry) {
+    return Object.freeze(entries.map((entry) => Object.freeze(normalize(entry))));
   }
 
   function indexById(entries) {
@@ -62,7 +62,11 @@ PixelTower.catalogues = (() => {
     { id: "demonKing", name: "Demon King", hp: 8000, attack: 5000, defence: 1000, gold: 500, exp: 500 },
     { id: "sealedDemonKing", name: "Demon King (After Being Sealed)", hp: 800, attack: 500, defence: 100, gold: 500, exp: 500 },
     { id: "flashDemonKing", name: "Demon King (Flash Chinese Version)", hp: 5000, attack: 1580, defence: 190, gold: 500, exp: 500 }
-  ]);
+  ], (monster) => ({
+    ...monster,
+    width: monster.width ?? 1,
+    height: monster.height ?? 1
+  }));
 
   const equipment = freezeEntries([
     { id: "ironSword", name: "Iron Sword", category: "sword", stat: "attack", bonus: 10, tier: 1 },
@@ -77,8 +81,17 @@ PixelTower.catalogues = (() => {
     { id: "sacredShield", name: "Sacred Shield", category: "shield", stat: "defence", bonus: 100, tier: 5 }
   ]);
 
-  validateCatalogue("Monster catalogue", monsters, ["id", "name", "hp", "attack", "defence", "gold", "exp"]);
+  validateCatalogue("Monster catalogue", monsters, [
+    "id", "name", "hp", "attack", "defence", "gold", "exp", "width", "height"
+  ]);
   validateCatalogue("Equipment catalogue", equipment, ["id", "name", "category", "stat", "bonus", "tier"]);
+
+  monsters.forEach((monster) => {
+    if (!Number.isInteger(monster.width) || monster.width <= 0 ||
+        !Number.isInteger(monster.height) || monster.height <= 0) {
+      throw new Error(`Monster catalogue entry "${monster.id}" has invalid footprint dimensions.`);
+    }
+  });
 
   return Object.freeze({
     monsters,
