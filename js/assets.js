@@ -3,13 +3,16 @@
 window.PixelTower = window.PixelTower || {};
 
 PixelTower.ASSET = Object.freeze({
-  MOSS_CRAWLER_IDLE_A: "mossCrawlerIdleA"
+  MOSS_CRAWLER_IDLE_A: "mossCrawlerIdleA",
+  SKELETON_NORMAL_IDLE_A: "skeletonNormalIdleA"
 });
 
 PixelTower.assets = (() => {
   const sourcePaths = Object.freeze({
     [PixelTower.ASSET.MOSS_CRAWLER_IDLE_A]:
-      "assets/monsters/slime/monster_slime_normal_idle_a.png"
+      "assets/monsters/slime/monster_slime_normal_idle_a.png",
+    [PixelTower.ASSET.SKELETON_NORMAL_IDLE_A]:
+      "assets/monsters/skeleton/monster_skeleton_normal_idle_a.png"
   });
   const projectRoot = new URL("../", document.currentScript.src);
   const resolvedPaths = Object.freeze(Object.fromEntries(

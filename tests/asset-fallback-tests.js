@@ -13,6 +13,9 @@
   assert(PixelTower.assets.getStatus(
     PixelTower.ASSET.MOSS_CRAWLER_IDLE_A
   ) === "failed", "definitive image failure is recorded");
+  assert(PixelTower.assets.getStatus(
+    PixelTower.ASSET.SKELETON_NORMAL_IDLE_A
+  ) === "failed", "definitive Skeleton image failure is recorded");
   assert(PixelTower.gameController.getState().gameState === "playing",
     "failed preload still starts the game");
 
@@ -41,7 +44,19 @@
   assert(imageCalls === 0, "failed sprite does not call drawImage");
   assert(fillCalls.some(([, , width, height]) =>
     width === 28 && height === 25
-  ), "failed sprite uses the procedural fallback");
+  ), "failed Moss Crawler sprite uses the procedural fallback");
+
+  const skeletonEntity = PixelTower.gameController.getState().world
+    .flatMap((floor) => floor.entities)
+    .find((entity) =>
+      entity.legacyEnemyCode === PixelTower.TILE.ENEMY_EMBER_HORN
+    );
+  fillCalls.length = 0;
+  PixelTower.renderer.drawEntity(recordingContext, skeletonEntity);
+  assert(imageCalls === 0, "failed Skeleton sprite does not call drawImage");
+  assert(fillCalls.some(([, , width, height]) =>
+    width === 28 && height === 25
+  ), "failed Skeleton sprite uses the procedural Ember Horn fallback");
 
   const result = document.querySelector("#test-result");
   result.textContent = failures.length

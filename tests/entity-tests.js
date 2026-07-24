@@ -48,6 +48,11 @@
     "Moss Crawler sprite preload succeeds");
   assert(mossImage?.naturalWidth === 48 && mossImage?.naturalHeight === 48,
     "Moss Crawler sprite has native 48x48 dimensions");
+  const skeletonImage = assets.getImage(ASSET.SKELETON_NORMAL_IDLE_A);
+  assert(assets.getStatus(ASSET.SKELETON_NORMAL_IDLE_A) === "loaded",
+    "Skeleton sprite preload succeeds");
+  assert(skeletonImage?.naturalWidth === 48 && skeletonImage?.naturalHeight === 48,
+    "Skeleton sprite has native 48x48 dimensions");
   const sourceEnemyCount = PixelTower.floorDefinitions.reduce(
     (total, floor) => total + floor.tiles.join("").split("")
       .filter((tile) => ENEMY_TILES.includes(tile)).length,
@@ -170,12 +175,26 @@
     width === 28 && height === 25
   ), "unavailable sprite uses the procedural Moss Crawler fallback");
 
-  const proceduralEntity = runtimeEntities.find((entity) =>
+  const skeletonEntity = runtimeEntities.find((entity) =>
     entity.legacyEnemyCode === TILE.ENEMY_EMBER_HORN
   );
   imageDrawCalls.length = 0;
+  PixelTower.renderer.drawEntity(recordingContext, skeletonEntity);
+  const skeletonPx = skeletonEntity.x * PixelTower.TILE_SIZE;
+  const skeletonPy = skeletonEntity.y * PixelTower.TILE_SIZE;
+  assert(imageDrawCalls.length === 1, "Skeleton sprite draws exactly once");
+  assert(imageDrawCalls[0].length === 3 &&
+    imageDrawCalls[0][0] === skeletonImage &&
+    imageDrawCalls[0][1] === skeletonPx &&
+    imageDrawCalls[0][2] === skeletonPy,
+  "Skeleton uses the full native image at its exact tile position");
+
+  const proceduralEntity = runtimeEntities.find((entity) =>
+    entity.legacyEnemyCode === TILE.ENEMY_VOID_SENTINEL
+  );
+  imageDrawCalls.length = 0;
   PixelTower.renderer.drawEntity(recordingContext, proceduralEntity);
-  assert(imageDrawCalls.length === 0, "other legacy enemies remain procedural");
+  assert(imageDrawCalls.length === 0, "Void Sentinel remains procedural");
 
   const terrainBeforeRemoval = testFloor.tiles.map((row) => row.join(""));
   assert(entities.removeEntity(testFloor, boss), "entity removal succeeds");
