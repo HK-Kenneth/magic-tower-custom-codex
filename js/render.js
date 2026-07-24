@@ -345,8 +345,13 @@ PixelTower.renderer = (() => {
 
   function drawEntity(context, entity) {
     if (entity.legacyEnemyCode && entity.width === 1 && entity.height === 1) {
-      if (entity.legacyEnemyCode === TILE.ENEMY_MOSS_CRAWLER) {
-        const image = PixelTower.assets.getImage(ASSET.MOSS_CRAWLER_IDLE_A);
+      const spriteAsset = {
+        [TILE.ENEMY_MOSS_CRAWLER]: ASSET.MOSS_CRAWLER_IDLE_A,
+        [TILE.ENEMY_EMBER_HORN]: ASSET.SKELETON_NORMAL_IDLE_A
+      }[entity.legacyEnemyCode];
+
+      if (spriteAsset) {
+        const image = PixelTower.assets.getImage(spriteAsset);
         if (image) {
           context.imageSmoothingEnabled = false;
           context.drawImage(
