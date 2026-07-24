@@ -4,7 +4,7 @@ window.PixelTower = window.PixelTower || {};
 
 PixelTower.renderer = (() => {
   const tileSize = PixelTower.TILE_SIZE;
-  const { TILE, ENEMY_TILES } = PixelTower;
+  const { TILE, ASSET } = PixelTower;
 
   function draw(context, { world, floorIndex, player }) {
     const { map } = PixelTower;
@@ -14,6 +14,7 @@ PixelTower.renderer = (() => {
         drawTile(context, x, y, map.tileAt(world, floorIndex, x, y));
       }
     }
+    drawEntities(context, world[floorIndex]);
     drawPlayer(context, player);
   }
 
@@ -69,7 +70,6 @@ PixelTower.renderer = (() => {
     if (tile === TILE.EXP_SHOP) drawExpShop(context, px, py);
     if (tile === TILE.COIN_SHOP) drawCoinShop(context, px, py);
     if (tile === TILE.ADVANCED_COIN_SHOP) drawAdvancedCoinShop(context, px, py);
-    if (ENEMY_TILES.includes(tile)) drawEnemy(context, px, py, tile);
   }
 
   function drawLava(context, px, py) {
@@ -325,5 +325,56 @@ PixelTower.renderer = (() => {
     context.fillRect(px + 29, py + 24, 2, 2);
   }
 
-  return { draw };
+  function drawLargeMonsterPlaceholder(context, entity) {
+    const footprintWidth = entity.width * tileSize;
+    const footprintHeight = entity.height * tileSize;
+    const px = entity.x * tileSize;
+    const py = entity.y * tileSize;
+    const coreX = px + Math.floor((footprintWidth - tileSize) / 2);
+    const coreY = py + Math.floor((footprintHeight - tileSize) / 2);
+
+    context.strokeStyle = "#c08cff";
+    context.lineWidth = 4;
+    context.strokeRect(px + 4, py + 4, footprintWidth - 8, footprintHeight - 8);
+    context.fillStyle = "#7550a8";
+    context.fillRect(coreX + 8, coreY + 8, 32, 32);
+    context.fillStyle = "#f2d8ff";
+    context.fillRect(coreX + 14, coreY + 18, 6, 5);
+    context.fillRect(coreX + 28, coreY + 18, 6, 5);
+  }
+
+  function drawEntity(context, entity) {
+    if (entity.legacyEnemyCode && entity.width === 1 && entity.height === 1) {
+      if (entity.legacyEnemyCode === TILE.ENEMY_MOSS_CRAWLER) {
+        const image = PixelTower.assets.getImage(ASSET.MOSS_CRAWLER_IDLE_A);
+        if (image) {
+          context.imageSmoothingEnabled = false;
+          context.drawImage(
+            image,
+            entity.x * tileSize,
+            entity.y * tileSize
+          );
+          return;
+        }
+      }
+
+      drawEnemy(
+        context,
+        entity.x * tileSize,
+        entity.y * tileSize,
+        entity.legacyEnemyCode
+      );
+      return;
+    }
+
+    drawLargeMonsterPlaceholder(context, entity);
+  }
+
+  function drawEntities(context, floor) {
+    const floorEntities = floor.entities || [];
+    floorEntities.forEach((entity) => drawEntity(context, entity));
+    return floorEntities.length;
+  }
+
+  return { draw, drawEntity, drawEntities };
 })();

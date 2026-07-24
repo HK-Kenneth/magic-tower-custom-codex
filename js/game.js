@@ -2,7 +2,7 @@
 
 const canvas = document.querySelector("#game");
 const context = canvas.getContext("2d");
-const { map, renderer, interactions, shops, ui, input, TILE, ENEMY_TILES, BLOCKED_TILES } = PixelTower;
+const { map, renderer, interactions, shops, ui, input, entities, TILE, BLOCKED_TILES } = PixelTower;
 const itemAndDoorTiles = [
   TILE.YELLOW_KEY,
   TILE.RED_KEY,
@@ -25,6 +25,7 @@ let world;
 let currentFloor;
 let gameState;
 let activeShop;
+let readyPromise;
 
 function resetGame() {
   player = PixelTower.createPlayer();
@@ -50,6 +51,14 @@ function movePlayer(dx, dy) {
   const targetX = player.x + dx;
   const targetY = player.y + dy;
   const tile = map.tileAt(world, currentFloor, targetX, targetY);
+  const targetEntity = entities.findEntityAtTile(
+    world[currentFloor], targetX, targetY
+  );
+
+  if (targetEntity && !fightEnemy(targetEntity)) {
+    if (gameState === "playing") updateView();
+    return;
+  }
 
   if (BLOCKED_TILES.includes(tile)) {
     ui.setMessage(tile === TILE.LAVA ? "The lava blocks your path." : "The stone wall blocks your path.");
@@ -80,11 +89,6 @@ function movePlayer(dx, dy) {
     }));
   }
 
-  if (ENEMY_TILES.includes(tile) && !fightEnemy(tile, targetX, targetY)) {
-    if (gameState === "playing") updateView();
-    return;
-  }
-
   player.x = targetX;
   player.y = targetY;
   player.walkFrame = player.walkFrame === 0 ? 1 : 0;
@@ -102,7 +106,7 @@ function movePlayer(dx, dy) {
     player.x = transition.x;
     player.y = transition.y;
     ui.setMessage(transition.message);
-  } else if (!ENEMY_TILES.includes(tile) && !itemAndDoorTiles.includes(tile)) {
+  } else if (!targetEntity && !itemAndDoorTiles.includes(tile)) {
     ui.setMessage(`${world[currentFloor].name} is quiet...`);
   }
 
@@ -143,8 +147,8 @@ function purchaseFromShop(optionId) {
   ui.updateShopCurrency(player[activeShop.currency]);
 }
 
-function fightEnemy(type, x, y) {
-  const enemy = PixelTower.createEnemy(type, x, y);
+function fightEnemy(entity) {
+  const enemy = entities.createCombatant(entity);
   const combat = PixelTower.resolveCombat(player, enemy);
   ui.setMessage(`${enemy.name}: ${combat.message}`);
   ui.updateHud(player, currentFloor + 1);
@@ -158,7 +162,7 @@ function fightEnemy(type, x, y) {
 
   player.exp += enemy.exp;
   ui.setMessage(`${ui.getMessage()} Earned ${enemy.exp} EXP.`);
-  map.setTile(world, currentFloor, x, y, TILE.FLOOR);
+  entities.removeEntity(world[currentFloor], entity);
   return true;
 }
 
@@ -173,9 +177,29 @@ function endGame(title, text) {
   ui.showOverlay(title, text);
 }
 
+PixelTower.gameController = Object.freeze({
+  resetGame,
+  movePlayer,
+  start() {
+    if (!readyPromise) {
+      readyPromise = PixelTower.assets.preload().then(
+        () => resetGame(),
+        () => resetGame()
+      );
+    }
+    return readyPromise;
+  },
+  get ready() {
+    return readyPromise;
+  },
+  getState() {
+    return { player, world, currentFloor, gameState };
+  }
+});
+
 input.bindMovement(movePlayer);
 input.bindEscape(closeShop);
 ui.bindRestart(resetGame);
 ui.bindShopPurchase(purchaseFromShop);
 ui.bindShopClose(closeShop);
-resetGame();
+PixelTower.gameController.start();
